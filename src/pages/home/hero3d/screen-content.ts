@@ -48,6 +48,8 @@ function blobTexture() {
 
 const PX_PER_UNIT = 800
 const FONT = '"Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif'
+/** The handwritten wordmark. */
+const SCRIPT = '"Caveat Variable", cursive'
 
 const INK = '#111111'
 const MUTED = '#6f6b66'
@@ -144,23 +146,11 @@ export function createScreenContent(renderer: WebGLRenderer, copy: BillboardCopy
   const left = -right
 
   // Nav: logo, links, call to action.
-  const logo = element2d(page, left, 0.405, 0.4, 0.07, (ctx, w, h) => {
-    const s = h * 0.82
+  const logo = element2d(page, left, 0.405, 0.4, 0.08, (ctx, w, h) => {
     ctx.fillStyle = INK
-    roundRect(ctx, 0, (h - s) / 2, s, s, s * 0.24)
-    ctx.fill()
-    ctx.fillStyle = '#ffffff'
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 3; c++) {
-        ctx.beginPath()
-        ctx.arc(s * (0.3 + c * 0.2), (h - s) / 2 + s * (0.3 + r * 0.2), s * 0.06, 0, Math.PI * 2)
-        ctx.fill()
-      }
-    }
-    ctx.fillStyle = INK
-    ctx.font = `700 ${h * 0.62}px ${FONT}`
+    ctx.font = `700 ${h * 0.95}px ${SCRIPT}`
     ctx.textBaseline = 'middle'
-    ctx.fillText('Buhmol', s * 1.28, h / 2 + 1)
+    ctx.fillText('Buhmol', 0, h / 2)
     void w
   })
   const links = element2d(page, left + 0.42, 0.405, 1.2, 0.05, (ctx, _w, h) => {

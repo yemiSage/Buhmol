@@ -20,6 +20,7 @@
     "check": "run-s type-check lint test"
   },
   "dependencies": {
+    "@fontsource-variable/caveat": "^5.3.0",
     "@fontsource-variable/inter": "^5.3.0",
     "pinia": "^4.0.3",
     "three": "^0.187.0",

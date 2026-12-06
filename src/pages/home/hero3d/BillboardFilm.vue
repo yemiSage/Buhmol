@@ -101,7 +101,10 @@ function toggle() {
 async function boot() {
   if (!canvas.value) return
   try {
-    await document.fonts.load('600 64px "Inter Variable"').catch(() => undefined)
+    await Promise.all([
+      document.fonts.load('600 64px "Inter Variable"'),
+      document.fonts.load('700 64px "Caveat Variable"'),
+    ]).catch(() => undefined)
     const { createHeroEngine } = await import('./engine')
     if (disposed || !canvas.value) return
     engine = createHeroEngine(canvas.value, props.copy, PLATES, {
