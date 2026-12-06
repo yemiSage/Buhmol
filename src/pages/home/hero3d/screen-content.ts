@@ -3,7 +3,6 @@ import {
   CylinderGeometry,
   DirectionalLight,
   Group,
-  HalfFloatType,
   LinearMipmapLinearFilter,
   Mesh,
   MeshBasicMaterial,
@@ -19,27 +18,35 @@ import {
   SRGBColorSpace,
   TorusGeometry,
   Vector3,
-  WebGLRenderTarget,
   type WebGLRenderer,
   ConeGeometry,
 } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
-import { blobTexture } from './textures'
+/** A soft round shadow for the objects that sit on the page. */
+function blobTexture() {
+  const element = document.createElement('canvas')
+  element.width = element.height = 128
+  const ctx = element.getContext('2d')!
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+  g.addColorStop(0, 'rgba(0,0,0,0.55)')
+  g.addColorStop(0.5, 'rgba(0,0,0,0.2)')
+  g.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 128, 128)
+  return new CanvasTexture(element)
+}
 
 /**
  * What plays on the billboard: a Buhmol page that builds itself, the way the reference reel's
- * screen does. Rendered into a texture every frame, so it lives on the LED face in the city and
- * trees and lamps can pass in front of it.
+ * screen does. Rendered with WebGL into the canvas that sits on the photo's LED face.
  *
- * Layout units: the screen is 3 wide and 1 tall (1920 × 640, the screens' real ratio), origin in
- * the middle. Text is drawn once to canvases with Inter, then moved and masked on the GPU.
+ * Layout units: the screen is 1 tall and `aspect` wide (each photo's screen has its own ratio),
+ * origin in the middle. Text is drawn once to canvases with Inter, then moved and masked on the
+ * GPU.
  */
 
-export const SCREEN_ASPECT = 3
 const PX_PER_UNIT = 800
-const RT_WIDTH = 2400
-const RT_HEIGHT = 800
 const FONT = '"Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif'
 
 const INK = '#111111'
@@ -122,26 +129,19 @@ function easeOutBack(v: number) {
   return 1 + (c1 + 1) * (v - 1) ** 3 + c1 * (v - 1) ** 2
 }
 
-export function createScreenContent(renderer: WebGLRenderer, copy: BillboardCopy) {
-  const target = new WebGLRenderTarget(RT_WIDTH, RT_HEIGHT, {
-    samples: 4,
-    type: HalfFloatType,
-    generateMipmaps: true,
-    minFilter: LinearMipmapLinearFilter,
-  })
-  target.texture.colorSpace = SRGBColorSpace
-  target.texture.anisotropy = renderer.capabilities.getMaxAnisotropy()
+export function createScreenContent(renderer: WebGLRenderer, copy: BillboardCopy, aspect: number) {
+  const right = aspect / 2 - 0.09
 
   // ---------------------------------------------------------------- flat page (orthographic)
   const page = new Scene()
-  const pageCamera = new OrthographicCamera(-1.5, 1.5, 0.5, -0.5, -10, 10)
+  const pageCamera = new OrthographicCamera(-aspect / 2, aspect / 2, 0.5, -0.5, -10, 10)
   const background = new Mesh(
-    new PlaneGeometry(3, 1),
+    new PlaneGeometry(aspect, 1),
     new MeshBasicMaterial({ color: PAGE, depthTest: false }),
   )
   page.add(background)
 
-  const left = -1.41
+  const left = -right
 
   // Nav: logo, links, call to action.
   const logo = element2d(page, left, 0.405, 0.4, 0.07, (ctx, w, h) => {
@@ -173,7 +173,7 @@ export function createScreenContent(renderer: WebGLRenderer, copy: BillboardCopy
       x += ctx.measureText(label).width + h * 1.1
     }
   })
-  const cta = element2d(page, 1.41 - 0.22, 0.405, 0.22, 0.062, (ctx, w, h) => {
+  const cta = element2d(page, right - 0.22, 0.405, 0.22, 0.062, (ctx, w, h) => {
     ctx.fillStyle = INK
     roundRect(ctx, 0, 0, w, h, h / 2)
     ctx.fill()
@@ -218,7 +218,7 @@ export function createScreenContent(renderer: WebGLRenderer, copy: BillboardCopy
 
   // Stats: four cards across the bottom.
   const gap = 0.03
-  const cardW = (2.82 - gap * 3) / 4
+  const cardW = (right * 2 - gap * 3) / 4
   const cardH = 0.17
   const cards = copy.stats.map((stat, i) =>
     element2d(page, left + i * (cardW + gap), -0.335, cardW, cardH, (ctx, w, h) => {
@@ -244,9 +244,9 @@ export function createScreenContent(renderer: WebGLRenderer, copy: BillboardCopy
   // Soft contact shadows for the 3D objects, drawn on the page itself.
   const blob = blobTexture()
   const shadows = [
-    { x: 0.78, y: -0.17, w: 0.6, h: 0.09 },
-    { x: 0.32, y: -0.16, w: 0.2, h: 0.04 },
-    { x: 1.2, y: -0.15, w: 0.18, h: 0.035 },
+    { x: right - 0.63, y: -0.17, w: 0.6, h: 0.09 },
+    { x: right - 1.09, y: -0.16, w: 0.2, h: 0.04 },
+    { x: right - 0.21, y: -0.15, w: 0.18, h: 0.035 },
   ].map((s) => {
     const mesh = new Mesh(
       new PlaneGeometry(s.w, s.h),
@@ -268,8 +268,8 @@ export function createScreenContent(renderer: WebGLRenderer, copy: BillboardCopy
   key.position.set(-3, 5, 4)
   objects.add(key)
 
-  // The camera frames a 3 × 1 slice at z = 0 exactly, so page units and object units match.
-  const objectCamera = new PerspectiveCamera(24, SCREEN_ASPECT, 0.1, 50)
+  // The camera frames an aspect × 1 slice at z = 0 exactly, so page and object units match.
+  const objectCamera = new PerspectiveCamera(24, aspect, 0.1, 50)
   objectCamera.position.set(0, 0, 0.5 / Math.tan((24 / 2) * (Math.PI / 180)))
 
   const clay = new MeshPhysicalMaterial({
@@ -348,20 +348,24 @@ export function createScreenContent(renderer: WebGLRenderer, copy: BillboardCopy
     const drop = (start: number) => easeOutBack(progress(t, start, 0.9))
     const idle = Math.max(0, t - 1.4)
     const pinIn = drop(0.45)
-    pin.position.set(0.78, 0.02 + (1 - pinIn) * 0.3 + Math.sin(idle * 1.4) * 0.012, 0)
+    pin.position.set(right - 0.63, 0.02 + (1 - pinIn) * 0.3 + Math.sin(idle * 1.4) * 0.012, 0)
     pin.scale.setScalar(0.4 + 0.6 * Math.min(1, pinIn))
     pin.rotation.set(0.12, -0.5 + (1 - pinIn) * 1.4 + Math.sin(idle * 0.7) * 0.18, -0.08)
     pin.visible = t > 0.45
 
     const coinIn = drop(0.7)
-    coin.position.set(1.02, 0.11 + (1 - coinIn) * 0.3 + Math.sin(idle * 1.7 + 1) * 0.015, 0.12)
+    coin.position.set(
+      right - 0.39,
+      0.11 + (1 - coinIn) * 0.3 + Math.sin(idle * 1.7 + 1) * 0.015,
+      0.12,
+    )
     coin.scale.setScalar(0.4 + 0.6 * Math.min(1, coinIn))
     coin.rotation.set(0.2, (1 - coinIn) * 5 + idle * 0.9, 0.35)
     coin.visible = t > 0.7
 
     smallCoins.forEach((c, i) => {
       const p = drop(0.85 + i * 0.12)
-      c.position.set(i ? 1.2 : 0.32, -0.12 + (1 - p) * 0.25, 0.05)
+      c.position.set(i ? right - 0.21 : right - 1.09, -0.12 + (1 - p) * 0.25, 0.05)
       c.scale.setScalar(0.4 + 0.6 * Math.min(1, p))
       c.rotation.set(1.1 + i * 0.3, i ? -0.6 : 0.5, i ? 0.3 : -0.4)
       c.visible = t > 0.85 + i * 0.12
@@ -371,24 +375,18 @@ export function createScreenContent(renderer: WebGLRenderer, copy: BillboardCopy
     })
   }
 
+  /** Draws the page, then the objects on top, into the renderer's canvas. */
   function render() {
-    const previous = renderer.getRenderTarget()
-    const autoClear = renderer.autoClear
-    const clipping = renderer.localClippingEnabled
     renderer.localClippingEnabled = true
-    renderer.setRenderTarget(target)
     renderer.autoClear = true
     renderer.render(page, pageCamera)
     renderer.autoClear = false
     renderer.clearDepth()
     renderer.render(objects, objectCamera)
-    renderer.autoClear = autoClear
-    renderer.localClippingEnabled = clipping
-    renderer.setRenderTarget(previous)
+    renderer.autoClear = true
   }
 
   function dispose() {
-    target.dispose()
     for (const scene of [page, objects]) {
       scene.traverse((node) => {
         if (node instanceof Mesh) {
@@ -405,5 +403,5 @@ export function createScreenContent(renderer: WebGLRenderer, copy: BillboardCopy
     blob.dispose()
   }
 
-  return { texture: target.texture, setTime, render, dispose }
+  return { setTime, render, dispose }
 }

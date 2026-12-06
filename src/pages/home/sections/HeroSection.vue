@@ -5,8 +5,8 @@ import BillboardFilm from '../hero3d/BillboardFilm.vue'
 import type { BillboardCopy } from '../hero3d/screen-content'
 
 /**
- * Hero: a full-frame film of a Buhmol billboard on a Lagos street. The page on the screen is the
- * headline, so the same words sit in the DOM for screen readers and search.
+ * Hero: a full-frame film of a Buhmol billboard on a Lagos street, shot on photographs. The page on
+ * the screen is the headline, so the same words sit in the DOM for screen readers and search.
  * Visible text and calls to action over the film come in a later pass.
  */
 const copy: BillboardCopy = {
@@ -33,7 +33,7 @@ const copy: BillboardCopy = {
     <div class="h-[min(78svh,125vw)] min-h-105 sm:h-[min(86svh,62vw)] sm:min-h-130">
       <BillboardFilm
         :copy="copy"
-        label="A Buhmol digital billboard on a sunny Lagos street, between palm trees and office buildings. The screen shows the headline: put your ad on the busiest roads in Lagos."
+        label="A Buhmol digital billboard above the shops on a busy Lagos street at sunset, with yellow danfo buses and people walking past. The screen shows the headline: put your ad on the busiest roads in Lagos."
       />
     </div>
   </section>

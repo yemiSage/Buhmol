@@ -1,36 +1,77 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 
 import { BIcon } from '@/components/ui'
 
-import type { HeroEngine } from './engine'
+import { frameTransform } from './camera'
+import type { FilmFrame, HeroEngine } from './engine'
+import { quadTransform } from './perspective'
+import { PLATES, type Point } from './plates'
 import type { BillboardCopy } from './screen-content'
 
 /**
- * The hero film: a 3D billboard in a Lagos street, rendered live with three.js. The engine loads
- * after the page is interactive, so the text and the rest of the page never wait for it. Until the
- * first frame, a painted poster in the same light holds the space.
+ * The hero film: photographs of a Lagos street with a billboard, and the live Buhmol page playing
+ * on its screen in perspective. The camera pushes in and cuts between angles like a product reel.
  *
- * It only animates while on screen and the tab is visible. Reduced motion gets one finished frame,
- * and the pause button covers WCAG 2.2.2. If WebGL isn't available, the poster stays.
+ * The first photo is the poster: it paints straight away with the screen blank. The WebGL part
+ * (just the page on the screen) loads once the page is idle. It only animates while on screen and
+ * the tab is visible. Reduced motion gets one finished frame, and the pause button covers WCAG
+ * 2.2.2. Without WebGL the photo stays, with its blank screen.
  */
 const props = defineProps<{ copy: BillboardCopy; label: string }>()
 
 const root = useTemplateRef<HTMLElement>('root')
+const stage = useTemplateRef<HTMLElement>('stage')
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
+
+const shot = ref(0)
 const ready = ref(false)
+const letterboxed = ref(false)
 const reducedMotion =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const playing = ref(!reducedMotion)
 
+/** The frame shown when not animating: the page fully built, on the first angle. */
+const STILL_AT = 4.2
+const BOX = 1000
+
+const plate = computed(() => PLATES[shot.value]!)
+
+/** Maps the canvas box onto the screen, nudged out a little so no white seam shows. */
+const screenStyle = computed(() => {
+  const corners = plate.value.screen
+  const cx = corners.reduce((sum, p) => sum + p[0], 0) / 4
+  const cy = corners.reduce((sum, p) => sum + p[1], 0) / 4
+  const grown = corners.map(([x, y]): Point => {
+    const dx = x - cx
+    const dy = y - cy
+    const length = Math.hypot(dx, dy)
+    return [x + (dx / length) * 0.7, y + (dy / length) * 0.7]
+  })
+  const height = BOX / plate.value.aspect
+  return {
+    width: `${BOX}px`,
+    height: `${height}px`,
+    transform: quadTransform(BOX, height, grown),
+  }
+})
+
 let engine: HeroEngine | null = null
+let size = { width: 1, height: 1 }
+let last: FilmFrame = { shot: 0, progress: 0 }
 let visible = false
 let disposed = false
 let resizeObserver: ResizeObserver | undefined
 let intersectionObserver: IntersectionObserver | undefined
 
-/** The frame shown when not animating: the page fully built, on the first angle. */
-const STILL_AT = 4.2
+/** Moves the camera. Called every frame, so it writes the style directly. */
+function applyFrame(frame: FilmFrame) {
+  last = frame
+  if (frame.shot !== shot.value) shot.value = frame.shot
+  const result = frameTransform(PLATES[frame.shot]!, size.width, size.height, frame.progress)
+  if (stage.value) stage.value.style.transform = result.transform
+  if (result.letterboxed !== letterboxed.value) letterboxed.value = result.letterboxed
+}
 
 function sync() {
   if (!engine) return
@@ -44,26 +85,21 @@ function toggle() {
 }
 
 async function boot() {
-  if (!canvas.value || !root.value) return
+  if (!canvas.value) return
   try {
     await document.fonts.load('600 64px "Inter Variable"').catch(() => undefined)
     const { createHeroEngine } = await import('./engine')
-    if (disposed || !canvas.value || !root.value) return
-    engine = createHeroEngine(canvas.value, props.copy, {
+    if (disposed || !canvas.value) return
+    engine = createHeroEngine(canvas.value, props.copy, PLATES, {
+      onFrame: applyFrame,
       onFirstFrame: () => (ready.value = true),
     })
     // Dev only: lets visual checks seek the film (window.__heroFilm.renderAt(seconds)).
     if (import.meta.env.DEV) Object.assign(window, { __heroFilm: engine })
-    const { width, height } = root.value.getBoundingClientRect()
-    engine.resize(width, height)
-    if (!playing.value) engine.renderAt(STILL_AT)
-    resizeObserver = new ResizeObserver(([entry]) => {
-      if (entry) engine?.resize(entry.contentRect.width, entry.contentRect.height)
-    })
-    resizeObserver.observe(root.value)
+    engine.renderAt(playing.value ? 0 : STILL_AT)
     sync()
   } catch {
-    // No WebGL, or the chunk failed to load: the poster stays. Nothing for the visitor to do.
+    // No WebGL, or the chunk failed to load: the photo stays, with its blank screen.
     engine = null
   }
 }
@@ -73,6 +109,14 @@ function onVisibility() {
 }
 
 onMounted(() => {
+  const measure = () => {
+    const rect = root.value!.getBoundingClientRect()
+    size = { width: rect.width, height: rect.height }
+    applyFrame(last)
+  }
+  measure()
+  resizeObserver = new ResizeObserver(measure)
+  resizeObserver.observe(root.value!)
   intersectionObserver = new IntersectionObserver(
     ([entry]) => {
       visible = !!entry?.isIntersecting
@@ -82,7 +126,6 @@ onMounted(() => {
   )
   intersectionObserver.observe(root.value!)
   document.addEventListener('visibilitychange', onVisibility)
-  // Let the page paint and settle first.
   const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200))
   idle(() => void boot())
 })
@@ -98,21 +141,50 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="film relative size-full overflow-hidden bg-[#efd9c2]">
-    <!-- Poster: the same golden-hour palette, so the swap to the live scene is a soft fade. -->
-    <div class="poster absolute inset-0" aria-hidden="true">
-      <div class="poster-board" />
-    </div>
-    <canvas
-      ref="canvas"
-      role="img"
-      :aria-label="label"
-      :class="[
-        'absolute inset-0 size-full transition-opacity duration-700 ease-out',
-        ready ? 'opacity-100' : 'opacity-0',
-      ]"
+  <div
+    ref="root"
+    class="relative size-full overflow-hidden bg-[#3a2c22]"
+    role="img"
+    :aria-label="label"
+  >
+    <!-- Tall phone frames: the photo is fitted to the screen, so a blurred copy fills the rest. -->
+    <img
+      v-if="letterboxed"
+      :src="plate.src"
+      alt=""
+      aria-hidden="true"
+      class="absolute inset-0 size-full scale-110 object-cover opacity-80 blur-2xl"
     />
-    <!-- Lens: a warm light leak from the sun's side, a soft vignette and a little grain. -->
+
+    <div
+      ref="stage"
+      class="absolute top-0 left-0 origin-top-left will-change-transform"
+      :style="{ width: `${plate.width}px`, height: `${plate.height}px` }"
+    >
+      <img
+        v-for="(p, i) in PLATES"
+        :key="p.src"
+        :src="p.src"
+        alt=""
+        aria-hidden="true"
+        :width="p.width"
+        :height="p.height"
+        :fetchpriority="i === 0 ? 'high' : 'low'"
+        :class="['absolute inset-0 size-full max-w-none', i === shot ? 'opacity-100' : 'opacity-0']"
+      />
+      <div class="screen absolute top-0 left-0 origin-top-left" :style="screenStyle">
+        <canvas
+          ref="canvas"
+          :class="[
+            'block size-full transition-opacity duration-300',
+            ready ? 'opacity-100' : 'opacity-0',
+          ]"
+        />
+        <!-- The LED face in the evening light: a warm cast and the sun's side a touch brighter. -->
+        <span class="led pointer-events-none absolute inset-0" />
+      </div>
+    </div>
+
     <div class="lens pointer-events-none absolute inset-0" aria-hidden="true" />
 
     <button
@@ -129,36 +201,30 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.poster {
-  background:
-    radial-gradient(120% 70% at 12% 0%, #fff1d9 0%, transparent 55%),
-    linear-gradient(180deg, #a9c4de 0%, #f2dcc4 38%, #e6d3bd 62%, #d6c3ad 100%);
+.screen {
+  box-shadow: 0 0 26px 6px rgb(255 246 230 / 0.28);
 }
-.poster-board {
+.led {
+  background:
+    linear-gradient(100deg, rgb(255 236 210 / 0.08), transparent 45%),
+    linear-gradient(180deg, transparent 70%, rgb(60 40 20 / 0.06));
+  mix-blend-mode: multiply;
+}
+.led::after {
+  content: '';
   position: absolute;
-  left: 50%;
-  top: 46%;
-  width: min(70%, 1100px);
-  aspect-ratio: 3 / 1;
-  transform: translate(-50%, -50%);
-  border-radius: 6px;
-  background: #f6f5f2;
-  box-shadow:
-    0 0 0 10px #1d1d1f,
-    0 30px 60px -20px rgb(60 40 20 / 0.45);
+  inset: 0;
+  background: #fffaf3;
+  mix-blend-mode: multiply;
 }
 .lens {
-  background:
-    radial-gradient(60% 55% at 0% 0%, rgb(255 214 160 / 0.32), transparent 70%),
-    radial-gradient(40% 40% at 8% 18%, rgb(255 236 200 / 0.18), transparent 70%),
-    radial-gradient(130% 100% at 50% 45%, transparent 62%, rgb(40 25 10 / 0.28) 100%);
-  mix-blend-mode: normal;
+  background: radial-gradient(130% 100% at 50% 45%, transparent 60%, rgb(30 18 8 / 0.32) 100%);
 }
 .lens::after {
   content: '';
   position: absolute;
   inset: 0;
-  opacity: 0.06;
+  opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 </style>
