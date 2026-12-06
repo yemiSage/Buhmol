@@ -2,11 +2,13 @@ import type { z } from 'zod'
 
 import { addDays, daysInclusive, eachDay, rangesOverlap, todayInLagos } from '@/lib/dates'
 import { apiError } from '@/lib/errors'
-import { quoteTotal } from '@/lib/pricing'
+import { formatNumber } from '@/lib/money'
+import { quoteTotal, SLOT_PACKAGES } from '@/lib/pricing'
 import type { Booking, Company, DayAvailability, Location, User } from '@/types/domain'
 
 import type {
   AuthService,
+  CancellationTerms,
   AvailabilityService,
   BookingsService,
   LocationsService,
@@ -24,6 +26,7 @@ import {
 } from '../contracts/schemas'
 import { getDb, type MockEmailToken, persist } from './db'
 import { queryCollection } from './query'
+import { receiptPdf } from './receipt-pdf'
 import { consumesCapacity } from './seed/bookings'
 import { MOCK_PASSWORD } from './seed/people'
 import {
@@ -419,6 +422,45 @@ const pricing: PricingService = {
 
 // ------------------------------------------------------------------------------------ Bookings
 
+function findVisibleBooking(user: User, id: string): Booking {
+  expireLapsedHolds()
+  const booking = getDb().bookings.find((b) => b.id === id)
+  // Not found and not yours look the same, so references can't be probed.
+  if (!booking || !canSeeBooking(user, booking)) {
+    throw apiError('NOT_FOUND', 'That booking does not exist.')
+  }
+  return booking
+}
+
+/** The cancellation rules (PRD 4.4 and 6.4), shared by the terms preview and the cancel itself. */
+function cancellationTerms(user: User, booking: Booking): CancellationTerms {
+  const { cancellationCutoffDays, refundRule, partialRefundShare } = getDb().settings
+  const staff = isStaff(user)
+  const lastDay = addDays(booking.startDate, -cancellationCutoffDays)
+  const paid = booking.paymentStatus === 'paid'
+  const refund = !paid
+    ? 0
+    : refundRule === 'full'
+      ? booking.total
+      : refundRule === 'partial'
+        ? Math.round(booking.total * partialRefundShare)
+        : 0
+
+  let blockedReason: string | null = null
+  if (user.companyRole === 'member') {
+    blockedReason = 'Only company Owners and Managers can cancel bookings.'
+  } else if (booking.status === 'completed' || booking.status === 'expired') {
+    blockedReason = `This booking has ${booking.status === 'completed' ? 'finished' : 'expired'}.`
+  } else if (booking.status === 'cancelled') {
+    blockedReason = 'This booking is already cancelled.'
+  } else if (booking.status === 'live' && !staff) {
+    blockedReason = 'Live bookings can only be cancelled by Buhmol. Contact support.'
+  } else if (!staff && paid && todayInLagos() > lastDay) {
+    blockedReason = `Bookings can be cancelled up to ${cancellationCutoffDays} days before the start date.`
+  }
+  return { allowed: blockedReason === null, blockedReason, lastDay, refund, refundRule }
+}
+
 const bookings: BookingsService = {
   list: (params = {}) =>
     simulate(() => {
@@ -447,47 +489,29 @@ const bookings: BookingsService = {
       })
     }),
 
-  get: (id) =>
+  get: (id) => simulate(() => findVisibleBooking(requireUser(), id)),
+
+  getCancellationTerms: (id) =>
     simulate(() => {
       const user = requireUser()
-      expireLapsedHolds()
-      const booking = getDb().bookings.find((b) => b.id === id)
-      // Not found and not yours look the same, so references can't be probed.
-      if (!booking || !canSeeBooking(user, booking))
-        throw apiError('NOT_FOUND', 'That booking does not exist.')
-      return booking
+      return cancellationTerms(user, findVisibleBooking(user, id))
     }),
 
   cancel: (id, reason) =>
     simulate(() => {
       const user = requireUser()
-      const booking = getDb().bookings.find((b) => b.id === id)
-      if (!booking || !canSeeBooking(user, booking))
-        throw apiError('NOT_FOUND', 'That booking does not exist.')
-
+      const booking = findVisibleBooking(user, id)
       const staff = isStaff(user)
       if (staff) validate(cancelBookingSchema, { reason })
-      if (user.companyRole === 'member')
-        throw apiError('FORBIDDEN', 'Ask a company Owner or Manager to cancel this booking.')
-      if (['completed', 'cancelled', 'expired'].includes(booking.status)) {
-        throw apiError('CONFLICT', `This booking is already ${booking.status}.`)
-      }
-      if (booking.status === 'live' && !staff) {
+      const terms = cancellationTerms(user, booking)
+      if (!terms.allowed) {
         throw apiError(
-          'CONFLICT',
-          'Live bookings can only be cancelled by Buhmol. Contact support.',
+          user.companyRole === 'member' ? 'FORBIDDEN' : 'CONFLICT',
+          terms.blockedReason ?? '',
         )
       }
 
-      const { cancellationCutoffDays, refundRule } = getDb().settings
-      const cutoff = addDays(booking.startDate, -cancellationCutoffDays)
-      if (!staff && todayInLagos() > cutoff) {
-        throw apiError(
-          'CONFLICT',
-          `Bookings can be cancelled up to ${cancellationCutoffDays} days before the start date.`,
-        )
-      }
-
+      const { refundRule } = getDb().settings
       const wasPaid = booking.paymentStatus === 'paid'
       booking.status = 'cancelled'
       booking.holdExpiresAt = null
@@ -508,6 +532,44 @@ const bookings: BookingsService = {
       booking.updatedAt = nowIso()
       persist()
       return booking
+    }),
+
+  listAds: (id) =>
+    simulate(() => {
+      const user = requireUser()
+      const booking = findVisibleBooking(user, id)
+      return getDb()
+        .ads.filter((ad) => ad.bookingId === booking.id)
+        .sort((a, b) => b.version - a.version)
+    }),
+
+  getReceipt: (id) =>
+    simulate(() => {
+      const user = requireUser()
+      const booking = findVisibleBooking(user, id)
+      if (booking.paymentStatus === 'unpaid' || booking.paymentStatus === 'failed') {
+        throw apiError('CONFLICT', 'There is no receipt until the booking is paid.')
+      }
+      const paidAt =
+        booking.history.find((e) => e.status === 'awaiting_review')?.at ?? booking.createdAt
+      const pkg = SLOT_PACKAGES.find((p) => p.code === booking.packageCode)
+      const url = receiptPdf(
+        `Receipt ${booking.reference}`,
+        [
+          { label: 'Billed to', value: booking.ownerName },
+          { label: 'Location', value: booking.locationName },
+          { label: 'Dates', value: `${booking.startDate} to ${booking.endDate}` },
+          {
+            label: 'Package',
+            value: `${pkg?.name ?? booking.packageCode}, ${booking.slots} of 8 slots`,
+          },
+          { label: 'Paid on', value: paidAt.slice(0, 10) },
+          { label: 'Amount paid', value: `NGN ${formatNumber(booking.total / 100)}` },
+          { label: 'Payment status', value: booking.paymentStatus.replace('_', ' ') },
+        ],
+        'Sample receipt from the Buhmol mock backend. Not a tax document.',
+      )
+      return { url, fileName: `buhmol-receipt-${booking.reference}.pdf` }
     }),
 }
 

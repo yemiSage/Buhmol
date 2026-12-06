@@ -1,4 +1,8 @@
-import { BOOKING_STATUS_ORDER } from '@/lib/booking-status'
+import {
+  BOOKING_STATUS_GROUPS,
+  BOOKING_STATUS_ORDER,
+  type BookingStatusGroup,
+} from '@/lib/booking-status'
 import { addDays, eachDay, rangesOverlap } from '@/lib/dates'
 import type { Booking, BookingStatus, IsoDate } from '@/types/domain'
 
@@ -107,19 +111,7 @@ export function recentBookings(bookings: Booking[], count = 6): Booking[] {
   return [...bookings].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, count)
 }
 
-export type BucketKey = 'attention' | 'progress' | 'live' | 'done'
-
-/**
- * The 9 statuses grouped the way a customer thinks about them, for the "Bookings by status"
- * chart. Nine colours would be unreadable; four groups answer "what needs me, what's coming,
- * what's playing, what's over".
- */
-export const BUCKETS: { key: BucketKey; label: string; statuses: BookingStatus[] }[] = [
-  { key: 'attention', label: 'Needs you', statuses: ['pending_payment', 'rejected'] },
-  { key: 'progress', label: 'In progress', statuses: ['awaiting_review', 'approved', 'scheduled'] },
-  { key: 'live', label: 'Live', statuses: ['live'] },
-  { key: 'done', label: 'Finished', statuses: ['completed', 'expired', 'cancelled'] },
-]
+export type BucketKey = BookingStatusGroup
 
 export interface BucketShare {
   key: BucketKey
@@ -131,7 +123,7 @@ export interface BucketShare {
 
 export function bucketShares(bookings: Booking[]): BucketShare[] {
   const total = bookings.length
-  const rows = BUCKETS.map(({ key, label, statuses }) => {
+  const rows = BOOKING_STATUS_GROUPS.map(({ key, label, statuses }) => {
     const count = bookings.filter((b) => statuses.includes(b.status)).length
     const exact = total ? (count / total) * 100 : 0
     return { key, label, count, percent: Math.floor(exact), remainder: exact % 1 }

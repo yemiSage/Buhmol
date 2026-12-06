@@ -8,6 +8,10 @@ interface Options<TFilters, TSort extends string> {
   pageSize?: number
   defaultSort?: { field: TSort; direction: SortDirection }
   initialFilters?: TFilters
+  /** Starting values, e.g. read from the URL so Back returns to the same filtered page. */
+  initialSearch?: string
+  initialPage?: number
+  initialSort?: { field: TSort; direction: SortDirection }
   /** Debounce for the search box, ms. */
   searchDelay?: number
 }
@@ -24,11 +28,11 @@ interface Options<TFilters, TSort extends string> {
 export function useListParams<TFilters extends object, TSort extends string = string>(
   options: Options<TFilters, TSort> = {},
 ) {
-  const search = ref('')
+  const search = ref(options.initialSearch ?? '')
   const debouncedSearch = refDebounced(search, options.searchDelay ?? 300)
-  const page = ref(1)
+  const page = ref(options.initialPage ?? 1)
   const pageSize = ref(options.pageSize ?? 10)
-  const sort = ref(options.defaultSort) as Ref<SortParam<TSort> | undefined>
+  const sort = ref(options.initialSort ?? options.defaultSort) as Ref<SortParam<TSort> | undefined>
   const filters = reactive({ ...options.initialFilters }) as TFilters
 
   watch([debouncedSearch, () => JSON.stringify(filters), sort], () => {

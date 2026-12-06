@@ -213,15 +213,15 @@ This panel is how demos and QA reach every state without a real backend.
 
 ### My Bookings [3.5]
 
-- [ ] List showing reference, location, dates, amount, payment status and booking status
-- [ ] Filter by status, plus pagination
-- [ ] Company view: all company bookings, with who created each one
-- [ ] Empty state with a call to action to book
-- [ ] Booking detail: ad preview (image or video), status timeline, rejection reason and note
+- [x] List showing reference, location, dates, amount, payment status and booking status
+- [x] Filter by status group, location and search, plus pagination. State lives in the URL, so Back from a booking keeps the filters
+- [x] Company view: all company bookings, with who created each one
+- [x] Empty state with a call to action to book
+- [x] Booking detail: ad preview (image or video), status timeline, rejection reason and note
 - [ ] Replace a rejected ad, or an approved ad before its start date. Show that the previous approved version stays scheduled until the replacement is approved [5.4]
-- [ ] Cancel a booking within the configured rules, showing the refund amount before confirming [4.4]
-- [ ] Hide or disable cancel on Live bookings, with an explanation
-- [ ] Download a receipt or invoice (a PDF URL from the API)
+- [x] Cancel a booking within the configured rules, showing the refund amount before confirming [4.4]
+- [x] Hide or disable cancel on Live bookings, with an explanation
+- [x] Download a receipt or invoice (a PDF URL from the API)
 
 ### Done when (against the mock backend)
 

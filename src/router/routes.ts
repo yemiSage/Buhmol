@@ -17,6 +17,8 @@ declare module 'vue-router' {
     guestOnly?: boolean
     /** Shown in the auth overlay, over the home page. */
     overlay?: boolean
+    /** Portal breadcrumb between "Account" and this page. */
+    parent?: { label: string; to: string }
   }
 }
 
@@ -88,6 +90,24 @@ export const routes: RouteRecordRaw[] = [
     name: 'account',
     component: () => import('@/pages/account/OverviewPage.vue'),
     meta: { title: 'Overview', layout: 'portal', requiresAuth: true, roles: ['customer'] },
+  },
+  {
+    path: '/account/bookings',
+    name: 'account-bookings',
+    component: () => import('@/pages/account/bookings/BookingsPage.vue'),
+    meta: { title: 'My bookings', layout: 'portal', requiresAuth: true, roles: ['customer'] },
+  },
+  {
+    path: '/account/bookings/:id',
+    name: 'account-booking',
+    component: () => import('@/pages/account/bookings/BookingDetailPage.vue'),
+    meta: {
+      title: 'Booking details',
+      layout: 'portal',
+      requiresAuth: true,
+      roles: ['customer'],
+      parent: { label: 'My bookings', to: '/account/bookings' },
+    },
   },
   // Static check, so production builds leave the showcase out.
   ...(import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true'

@@ -150,3 +150,57 @@ describe('cancelling a booking', () => {
     expect(await errorCode(api.bookings.cancel(booking.id, ''))).toBe('CONFLICT')
   })
 })
+
+describe('cancellation terms', () => {
+  it('previews the refund before cancelling', async () => {
+    const booking = futureCompanyBooking()
+    devSignInAs('usr_tunde')
+    const terms = await api.bookings.getCancellationTerms(booking.id)
+    expect(terms).toMatchObject({ allowed: true, blockedReason: null, refund: booking.total })
+    expect(terms.lastDay).toBe(addDays(booking.startDate, -7))
+  })
+
+  it('applies the partial refund rule', async () => {
+    const booking = futureCompanyBooking()
+    getDb().settings.refundRule = 'partial'
+    getDb().settings.partialRefundShare = 0.5
+    devSignInAs('usr_tunde')
+    expect((await api.bookings.getCancellationTerms(booking.id)).refund).toBe(
+      Math.round(booking.total / 2),
+    )
+  })
+
+  it('explains why a live booking cannot be cancelled', async () => {
+    const booking = futureCompanyBooking({ status: 'live', startDate: todayInLagos() })
+    devSignInAs('usr_tunde')
+    const terms = await api.bookings.getCancellationTerms(booking.id)
+    expect(terms.allowed).toBe(false)
+    expect(terms.blockedReason).toMatch(/Live bookings/)
+  })
+})
+
+describe('ads and receipts', () => {
+  it('lists every version of a booking ad, newest first', async () => {
+    const booking = getDb().bookings.find((b) =>
+      getDb().ads.some((ad) => ad.bookingId === b.id && ad.version === 2),
+    )!
+    devSignInAs(booking.createdBy)
+    const ads = await api.bookings.listAds(booking.id)
+    expect(ads.map((ad) => ad.version)).toEqual([2, 1])
+    expect(ads[1]!.id).toBe(booking.currentAdId)
+  })
+
+  it('has no receipt before payment', async () => {
+    const booking = getDb().bookings.find((b) => b.paymentStatus === 'unpaid')!
+    devSignInAs(booking.createdBy)
+    expect(await errorCode(api.bookings.getReceipt(booking.id))).toBe('CONFLICT')
+  })
+
+  it('names the receipt after the booking reference', async () => {
+    const booking = futureCompanyBooking()
+    devSignInAs('usr_tunde')
+    expect((await api.bookings.getReceipt(booking.id)).fileName).toBe(
+      `buhmol-receipt-${booking.reference}.pdf`,
+    )
+  })
+})

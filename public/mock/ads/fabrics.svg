@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 640" width="1920" height="640">
+  <title>HALIMA FABRICS: New Ankara every Friday. (fictional sample ad)</title>
+  <rect width="1920" height="640" fill="#5b2a6e"/>
+  <g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" fill="#fbeefe">
+    <text x="120" y="170" font-size="34" font-weight="700" letter-spacing="4" opacity=".8">HALIMA FABRICS</text>
+    <text x="120" y="300" font-size="80" font-weight="800" letter-spacing="-2">New Ankara every Friday.</text>
+    <text x="120" y="380" font-size="44" opacity=".85">Wholesale and retail. Balogun Market, Shop 14.</text>
+    <rect x="120" y="440" width="559" height="86" rx="43" fill="#f2b134"/>
+    <text x="164" y="497" font-size="36" font-weight="700" fill="#5b2a6e">Visit or order by phone</text>
+  </g>
+  <path d="M1340 180 h380 v300 h-380 z" fill="#f2b134"/><g fill="#5b2a6e"><circle cx="1420" cy="250" r="34"/><circle cx="1530" cy="330" r="34"/><circle cx="1640" cy="250" r="34"/><circle cx="1420" cy="410" r="34"/><circle cx="1640" cy="410" r="34"/></g><g fill="#fbeefe"><circle cx="1420" cy="250" r="12"/><circle cx="1530" cy="330" r="12"/><circle cx="1640" cy="250" r="12"/><circle cx="1420" cy="410" r="12"/><circle cx="1640" cy="410" r="12"/></g>
+</svg>

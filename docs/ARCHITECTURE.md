@@ -96,28 +96,29 @@ TypeScript will fail the build until both implementations exist.
 
 Lives in `services/mock/`. It behaves like a server, not like fixtures:
 
-| File          | Role                                                                                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `seed/*.ts`   | Deterministic, realistic data: 11 users, 3 companies, 3 placeholder locations, about 40 bookings spread over 130 days that never exceed capacity |
-| `db.ts`       | In-memory database, loaded lazily and saved to `localStorage` (`buhmol.mock.db`). `SCHEMA_VERSION` re-seeds when the shape changes               |
-| `session.ts`  | Token sessions (12 hours), `requireUser(...roles)` permission checks                                                                             |
-| `simulate.ts` | Latency with jitter, forced and random failures, deep copies of results                                                                          |
-| `query.ts`    | Search, filter, sort and pagination the way the API will do it                                                                                   |
-| `handlers.ts` | One function per contract method, with the PRD rules                                                                                             |
-| `controls.ts` | Latency, error rate and "fail next request", changed from the dev panel                                                                          |
+| File             | Role                                                                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `seed/*.ts`      | Deterministic, realistic data: 11 users, 3 companies, 3 placeholder locations, about 40 bookings spread over 130 days that never exceed capacity |
+| `db.ts`          | In-memory database, loaded lazily and saved to `localStorage` (`buhmol.mock.db`). `SCHEMA_VERSION` re-seeds when the shape changes               |
+| `session.ts`     | Token sessions (12 hours), `requireUser(...roles)` permission checks                                                                             |
+| `simulate.ts`    | Latency with jitter, forced and random failures, deep copies of results                                                                          |
+| `query.ts`       | Search, filter, sort and pagination the way the API will do it                                                                                   |
+| `handlers.ts`    | One function per contract method, with the PRD rules                                                                                             |
+| `receipt-pdf.ts` | Builds a one-page receipt PDF as a data URL, standing in for the gateway's receipt link. Ad previews are SVG creatives in `public/mock/ads/`     |
+| `controls.ts`    | Latency, error rate and "fail next request", changed from the dev panel                                                                          |
 
 All seed people use `example.com` addresses and the password `Password123!`. Accounts registered in the mock keep their own password. The mock sends no email: in dev builds, the verify and reset screens show the link that would have been emailed (`DevEmailLink`). Locations are placeholders until Buhmol confirms the launch locations.
 
 ## State
 
-| Kind of state                             | Where it lives                                                                          |
-| ----------------------------------------- | --------------------------------------------------------------------------------------- |
-| Server data (bookings, locations, prices) | The screen that shows it, through `useQuery`. Re-fetched, never cached globally         |
-| Who is signed in                          | `stores/session.ts` (the router, header and permission checks all need it)              |
-| Toasts                                    | `stores/toasts.ts`                                                                      |
-| List search, filters, sort, page          | `useListParams` in the screen. Sync to the URL query when a phase needs shareable links |
-| Form values and errors                    | `useForm` in the screen                                                                 |
-| UI state (open menus, selected tab)       | Local `ref` in the component                                                            |
+| Kind of state                             | Where it lives                                                                                                                                        |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Server data (bookings, locations, prices) | The screen that shows it, through `useQuery`. Re-fetched, never cached globally                                                                       |
+| Who is signed in                          | `stores/session.ts` (the router, header and permission checks all need it)                                                                            |
+| Toasts                                    | `stores/toasts.ts`                                                                                                                                    |
+| List search, filters, sort, page          | `useListParams` in the screen. My bookings syncs to the URL query (`pages/account/bookings/urlState.ts`), so Back from a booking restores the filters |
+| Form values and errors                    | `useForm` in the screen                                                                                                                               |
+| UI state (open menus, selected tab)       | Local `ref` in the component                                                                                                                          |
 
 Add a Pinia store only for state that several unrelated screens read and write. Server data does not qualify.
 

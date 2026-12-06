@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 640" width="1920" height="640">
+  <title>ADA&#x27;S SMALL CHOPS: Party trays from ₦25,000. (fictional sample ad)</title>
+  <rect width="1920" height="640" fill="#f6e3c5"/>
+  <g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" fill="#3b2414">
+    <text x="120" y="170" font-size="34" font-weight="700" letter-spacing="4" opacity=".8">ADA&#x27;S SMALL CHOPS</text>
+    <text x="120" y="300" font-size="80" font-weight="800" letter-spacing="-2">Party trays from ₦25,000.</text>
+    <text x="120" y="380" font-size="44" opacity=".85">Puff-puff, samosa, spring rolls. Order 2 days ahead.</text>
+    <rect x="120" y="440" width="600" height="86" rx="43" fill="#c8462b"/>
+    <text x="164" y="497" font-size="36" font-weight="700" fill="#f6e3c5">Call or WhatsApp to order</text>
+  </g>
+  <circle cx="1530" cy="330" r="220" fill="#c8462b" opacity=".15"/><circle cx="1450" cy="300" r="56" fill="#d99a3c"/><circle cx="1560" cy="270" r="56" fill="#e0a845"/><circle cx="1620" cy="380" r="56" fill="#d99a3c"/><path d="M1400 400 l90 -50 l40 90 z" fill="#c8862f"/>
+</svg>

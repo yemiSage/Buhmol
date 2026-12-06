@@ -1,5 +1,6 @@
 import { addDays, todayInLagos } from '@/lib/dates'
 import type {
+  Ad,
   BlockedPeriod,
   Booking,
   Company,
@@ -9,6 +10,7 @@ import type {
   User,
 } from '@/types/domain'
 
+import { seedAds } from './seed/ads'
 import { seedBookings } from './seed/bookings'
 import { seedBlockedPeriods, seedLocations, seedPricing } from './seed/locations'
 import { seedCompanies, seedUsers } from './seed/people'
@@ -18,7 +20,7 @@ import { seedCompanies, seedUsers } from './seed/people'
  * changes survive a refresh. Bump SCHEMA_VERSION whenever the shape of seed data changes; stale
  * saved data is then discarded and re-seeded.
  */
-const SCHEMA_VERSION = 2
+const SCHEMA_VERSION = 3
 const STORAGE_KEY = 'buhmol.mock.db'
 
 export interface MockDb {
@@ -30,6 +32,7 @@ export interface MockDb {
   pricing: LocationPricing[]
   blockedPeriods: BlockedPeriod[]
   bookings: Booking[]
+  ads: Ad[]
   settings: PlatformSettings
   /** token -> userId */
   sessions: Record<string, string>
@@ -51,6 +54,7 @@ export interface MockEmailToken {
 
 function createSeed(now = new Date()): MockDb {
   const today = todayInLagos(now)
+  const bookings = seedBookings(today, seedUsers, seedLocations, now)
   return {
     version: SCHEMA_VERSION,
     seededAt: now.toISOString(),
@@ -59,7 +63,8 @@ function createSeed(now = new Date()): MockDb {
     locations: structuredClone(seedLocations),
     pricing: structuredClone(seedPricing),
     blockedPeriods: seedBlockedPeriods(today, addDays),
-    bookings: seedBookings(today, seedUsers, seedLocations, now),
+    bookings,
+    ads: seedAds(bookings),
     settings: {
       approvalMode: 'automatic',
       aiScoreThreshold: 0.85,

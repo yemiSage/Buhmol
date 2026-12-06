@@ -28,7 +28,7 @@ import {
   upcomingSchedule,
 } from './overview'
 import AttentionList from './parts/AttentionList.vue'
-import OverviewPanel from './parts/OverviewPanel.vue'
+import AccountPanel from './parts/AccountPanel.vue'
 import ScheduleGrid from './parts/ScheduleGrid.vue'
 import StatCard from './parts/StatCard.vue'
 import StatusChart from './parts/StatusChart.vue'
@@ -183,16 +183,16 @@ const columns: TableColumn[] = [
 
       <template v-else>
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <OverviewPanel
+          <AccountPanel
             id="status-title"
             title="Bookings by status"
             icon="reports"
             class="lg:col-span-2"
           >
             <StatusChart :shares="shares" :total="bookings.length" />
-          </OverviewPanel>
+          </AccountPanel>
 
-          <OverviewPanel
+          <AccountPanel
             id="attention-title"
             title="Needs your attention"
             icon="notification"
@@ -200,19 +200,19 @@ const columns: TableColumn[] = [
             class="lg:row-span-2"
           >
             <AttentionList :items="attention" />
-          </OverviewPanel>
+          </AccountPanel>
 
-          <OverviewPanel
+          <AccountPanel
             id="schedule-title"
             title="Next 14 days"
             icon="calendar"
             class="lg:col-span-2"
           >
             <ScheduleGrid :schedule="schedule" :today="today" />
-          </OverviewPanel>
+          </AccountPanel>
         </div>
 
-        <OverviewPanel id="recent-title" title="Recent bookings" icon="receipt">
+        <AccountPanel id="recent-title" title="Recent bookings" icon="receipt">
           <BTable
             :columns="columns"
             :rows="recent"
@@ -245,7 +245,7 @@ const columns: TableColumn[] = [
               <BStatusLozenge :status="row.status" />
             </template>
           </BTable>
-        </OverviewPanel>
+        </AccountPanel>
       </template>
     </template>
   </div>

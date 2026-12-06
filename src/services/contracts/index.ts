@@ -11,17 +11,20 @@
  */
 import type { ListParams, Paginated } from '@/types/api'
 import type {
+  Ad,
   Booking,
   BookingStatus,
   DayAvailability,
   Id,
   IsoDate,
+  Kobo,
   Location,
   LocationPricing,
   LocationStatus,
   PackageCode,
   PlatformSettings,
   Quote,
+  RefundRule,
   User,
 } from '@/types/domain'
 
@@ -125,8 +128,33 @@ export interface BookingsService {
   /** Customers get their own (or their company's). Admins get all. */
   list(params?: BookingListParams): Promise<Paginated<Booking>>
   get(id: Id): Promise<Booking>
+  /**
+   * Whether the caller may cancel now, and what they would get back. The screen shows this before
+   * asking to confirm, so the refund is never a surprise (PRD 4.4).
+   */
+  getCancellationTerms(id: Id): Promise<CancellationTerms>
   /** Applies the cancellation rules (PRD 6.4). Admins must give a reason. */
   cancel(id: Id, reason: string): Promise<Booking>
+  /** Every ad uploaded for the booking, newest version first. */
+  listAds(id: Id): Promise<Ad[]>
+  /** A short-lived link to the payment receipt PDF. CONFLICT while nothing has been paid. */
+  getReceipt(id: Id): Promise<Receipt>
+}
+
+export interface CancellationTerms {
+  allowed: boolean
+  /** Why not, written for the customer. Null when allowed. */
+  blockedReason: string | null
+  /** Last day a customer can cancel: the start date minus the cutoff. */
+  lastDay: IsoDate
+  /** What would be refunded now. 0 when nothing was paid. */
+  refund: Kobo
+  refundRule: RefundRule
+}
+
+export interface Receipt {
+  url: string
+  fileName: string
 }
 
 // ------------------------------------------------------------------------------------ Settings

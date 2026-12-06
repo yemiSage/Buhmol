@@ -1,5 +1,6 @@
 import type { Paginated } from '@/types/api'
 import type {
+  Ad,
   Booking,
   DayAvailability,
   Location,
@@ -9,7 +10,7 @@ import type {
   User,
 } from '@/types/domain'
 
-import type { Services, Session } from '../contracts'
+import type { CancellationTerms, Receipt, Services, Session } from '../contracts'
 import { http, listQuery } from './client'
 
 /**
@@ -44,7 +45,10 @@ export const httpServices: Services = {
   bookings: {
     list: (params) => http.get<Paginated<Booking>>('/bookings', { query: listQuery(params) }),
     get: (id) => http.get<Booking>(`/bookings/${id}`),
+    getCancellationTerms: (id) => http.get<CancellationTerms>(`/bookings/${id}/cancellation`),
     cancel: (id, reason) => http.post<Booking>(`/bookings/${id}/cancel`, { reason }),
+    listAds: (id) => http.get<Ad[]>(`/bookings/${id}/ads`),
+    getReceipt: (id) => http.get<Receipt>(`/bookings/${id}/receipt`),
   },
   settings: {
     get: () => http.get<PlatformSettings>('/admin/settings'),

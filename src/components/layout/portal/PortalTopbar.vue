@@ -13,12 +13,12 @@ defineEmits<{ openMenu: [] }>()
 const route = useRoute()
 const crumbs = computed(() => {
   const title = route.meta.title ?? 'Overview'
-  return route.path === '/account'
-    ? [{ label: title, to: null }]
-    : [
-        { label: 'Account', to: '/account' },
-        { label: title, to: null },
-      ]
+  if (route.path === '/account') return [{ label: title, to: null }]
+  return [
+    { label: 'Account', to: '/account' },
+    ...(route.meta.parent ? [route.meta.parent] : []),
+    { label: title, to: null },
+  ]
 })
 </script>
 

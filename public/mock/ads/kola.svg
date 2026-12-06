@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 640" width="1920" height="640">
+  <title>KOLA FOODS: Jollof night, sorted. (fictional sample ad)</title>
+  <rect width="1920" height="640" fill="#d9502a"/>
+  <g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" fill="#fff6ea">
+    <text x="120" y="170" font-size="34" font-weight="700" letter-spacing="4" opacity=".8">KOLA FOODS</text>
+    <text x="120" y="300" font-size="80" font-weight="800" letter-spacing="-2">Jollof night, sorted.</text>
+    <text x="120" y="380" font-size="44" opacity=".85">Hot plates delivered across Lekki.</text>
+    <rect x="120" y="440" width="518" height="86" rx="43" fill="#ffc845"/>
+    <text x="164" y="497" font-size="36" font-weight="700" fill="#d9502a">Order on the Kola app</text>
+  </g>
+  <circle cx="1530" cy="330" r="200" fill="#ffc845" opacity=".25"/><path d="M1350 330 h360 a180 150 0 0 1 -360 0 z" fill="#fff6ea"/><ellipse cx="1530" cy="330" rx="180" ry="36" fill="#f08a3c"/><circle cx="1470" cy="318" r="14" fill="#7bbf5a"/><circle cx="1560" cy="326" r="12" fill="#ffc845"/><circle cx="1600" cy="314" r="10" fill="#7bbf5a"/><path d="M1460 220 q-18 -30 0 -60 M1530 210 q-18 -30 0 -60 M1600 220 q-18 -30 0 -60" stroke="#fff6ea" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/>
+</svg>

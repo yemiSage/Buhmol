@@ -130,21 +130,26 @@ The server calculates every price. The frontend displays `Quote.total` and never
 
 ### Bookings
 
-| Method and path             | Access    | Returns              | Notes                                                                                                                                                                                                                                                        |
-| --------------------------- | --------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /bookings`             | Signed in | `Paginated<Booking>` | Customers see their own bookings and their company's; staff see all. Search: reference, owner, location, creator. Filters: `status`, `locationId`, `from` and `to` (overlap). Sort: `createdAt` (default, desc), `startDate`, `total`, `status`, `reference` |
-| `GET /bookings/:id`         | Signed in | `Booking`            | `NOT_FOUND` when it exists but isn't visible to the caller                                                                                                                                                                                                   |
-| `POST /bookings/:id/cancel` | Signed in | `Booking`            | Body: `{ reason }`. Rules below                                                                                                                                                                                                                              |
+| Method and path                  | Access    | Returns              | Notes                                                                                                                                                                                                                                                        |
+| -------------------------------- | --------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /bookings`                  | Signed in | `Paginated<Booking>` | Customers see their own bookings and their company's; staff see all. Search: reference, owner, location, creator. Filters: `status`, `locationId`, `from` and `to` (overlap). Sort: `createdAt` (default, desc), `startDate`, `total`, `status`, `reference` |
+| `GET /bookings/:id`              | Signed in | `Booking`            | `NOT_FOUND` when it exists but isn't visible to the caller                                                                                                                                                                                                   |
+| `POST /bookings/:id/cancel`      | Signed in | `Booking`            | Body: `{ reason }`. Rules below                                                                                                                                                                                                                              |
+| `GET /bookings/:id/cancellation` | Signed in | `CancellationTerms`  | Whether the caller can cancel now and the refund they'd get. Shown before the confirm step, so the refund is never a surprise                                                                                                                                |
+| `GET /bookings/:id/ads`          | Signed in | `Ad[]`               | Every uploaded version, newest first. `previewUrl` is a signed, short-lived URL                                                                                                                                                                              |
+| `GET /bookings/:id/receipt`      | Signed in | `Receipt`            | `{ url, fileName }`, a short-lived PDF link. `CONFLICT` while nothing is paid                                                                                                                                                                                |
 
 Cancellation rules (PRD 6.4, values from settings):
 
 - Company **members** can't cancel (`FORBIDDEN`). Owners and managers can.
 - `completed`, `cancelled` and `expired` bookings return `CONFLICT`.
 - Only staff can cancel a `live` booking.
-- Customers can cancel until `cancellationCutoffDays` before the start date; staff any time.
+- Customers can cancel a paid booking until `cancellationCutoffDays` before the start date; staff any time. An unpaid hold can be cancelled at any time.
 - Staff must give a reason of at least 5 characters.
 - A paid booking's `paymentStatus` becomes `refunded`, `partially_refunded` or stays `paid`, per `refundRule`. The real backend issues the refund through the gateway.
 - Cancelling releases capacity immediately and adds a `history` entry.
+
+`CancellationTerms`: `{ allowed, blockedReason, lastDay, refund, refundRule }`. `blockedReason` is written for the customer ("Live bookings can only be cancelled by Buhmol. Contact support.") and is null when `allowed`. `refund` is in kobo and is 0 when nothing was paid. Customers can't read settings, so this is where they learn the refund.
 
 ### Settings
 
