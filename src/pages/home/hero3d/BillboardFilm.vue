@@ -18,7 +18,15 @@ import type { BillboardCopy } from './screen-content'
  * the tab is visible. Reduced motion gets one finished frame, and the pause button covers WCAG
  * 2.2.2. Without WebGL the photo stays, with its blank screen.
  */
-const props = defineProps<{ copy: BillboardCopy; label: string }>()
+const props = withDefaults(
+  defineProps<{
+    copy: BillboardCopy
+    label: string
+    /** Where the billboard sits, as a share of the frame height (leave room for text over it). */
+    focus?: number
+  }>(),
+  { focus: 0.48 },
+)
 
 const root = useTemplateRef<HTMLElement>('root')
 const stage = useTemplateRef<HTMLElement>('stage')
@@ -68,7 +76,13 @@ let intersectionObserver: IntersectionObserver | undefined
 function applyFrame(frame: FilmFrame) {
   last = frame
   if (frame.shot !== shot.value) shot.value = frame.shot
-  const result = frameTransform(PLATES[frame.shot]!, size.width, size.height, frame.progress)
+  const result = frameTransform(
+    PLATES[frame.shot]!,
+    size.width,
+    size.height,
+    frame.progress,
+    props.focus,
+  )
   if (stage.value) stage.value.style.transform = result.transform
   if (result.letterboxed !== letterboxed.value) letterboxed.value = result.letterboxed
 }
@@ -158,7 +172,10 @@ onBeforeUnmount(() => {
 
     <div
       ref="stage"
-      class="absolute top-0 left-0 origin-top-left will-change-transform"
+      :class="[
+        'absolute top-0 left-0 origin-top-left will-change-transform',
+        letterboxed && 'feather',
+      ]"
       :style="{ width: `${plate.width}px`, height: `${plate.height}px` }"
     >
       <img
@@ -190,7 +207,7 @@ onBeforeUnmount(() => {
     <button
       v-if="ready"
       type="button"
-      class="absolute right-3 bottom-3 flex size-9 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-5 sm:bottom-5"
+      class="absolute right-3 bottom-3 z-10 flex size-9 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-5 sm:bottom-5"
       :aria-label="playing ? 'Pause the animation' : 'Play the animation'"
       :aria-pressed="!playing"
       @click="toggle"
@@ -216,6 +233,10 @@ onBeforeUnmount(() => {
   inset: 0;
   background: #fffaf3;
   mix-blend-mode: multiply;
+}
+.feather {
+  /* Letterboxed: blend the photo's edges into the blurred copy behind it, so no hard line shows. */
+  mask-image: linear-gradient(180deg, transparent, black 14%, black 86%, transparent);
 }
 .lens {
   background: radial-gradient(130% 100% at 50% 45%, transparent 60%, rgb(30 18 8 / 0.32) 100%);
