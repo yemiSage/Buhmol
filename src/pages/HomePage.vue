@@ -23,7 +23,7 @@ const locations = computed(() => locationsQuery.data.value?.items ?? null)
 </script>
 
 <template>
-  <HeroSection :locations="locations" />
+  <HeroSection />
   <WhySection />
   <HowItWorksSection />
   <FeaturesSection />
