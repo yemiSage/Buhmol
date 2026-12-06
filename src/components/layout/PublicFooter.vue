@@ -11,7 +11,6 @@ import {
 } from '@/layouts/public/site'
 
 import BrandLogo from './BrandLogo.vue'
-import BrandMark from './BrandMark.vue'
 
 const planned = usePlannedRoute()
 const destination = (link: FooterLink) =>
@@ -20,15 +19,8 @@ const year = new Date().getFullYear()
 </script>
 
 <template>
-  <footer class="relative overflow-hidden border-t border-canvas bg-canvas">
-    <!-- Watermark: the mark, very large and faint, bleeding off the right edge. -->
-    <BrandMark
-      :size="420"
-      plain
-      class="pointer-events-none absolute -right-20 -bottom-44 hidden text-default opacity-5 lg:block"
-    />
-
-    <div class="ds-container relative pt-16 pb-8">
+  <footer class="border-t border-canvas bg-canvas">
+    <div class="ds-container pt-16 pb-8">
       <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-5">
         <div class="lg:col-span-2">
           <RouterLink to="/" class="inline-flex rounded-md" aria-label="Buhmol Media, home">
