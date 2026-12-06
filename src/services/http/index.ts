@@ -6,6 +6,7 @@ import type {
   LocationPricing,
   PlatformSettings,
   Quote,
+  User,
 } from '@/types/domain'
 
 import type { Services, Session } from '../contracts'
@@ -20,6 +21,11 @@ export const httpServices: Services = {
     getSession: () => http.get<Session | null>('/auth/session'),
     signIn: (input) => http.post<Session>('/auth/sign-in', input),
     signOut: () => http.post<void>('/auth/sign-out'),
+    register: (input) => http.post<Session>('/auth/register', input),
+    verifyEmail: (token) => http.post<User>('/auth/verify-email', { token }),
+    resendVerification: () => http.post<void>('/auth/resend-verification'),
+    requestPasswordReset: (input) => http.post<void>('/auth/forgot-password', input),
+    resetPassword: (input) => http.post<void>('/auth/reset-password', input),
   },
   locations: {
     list: (params) => http.get<Paginated<Location>>('/locations', { query: listQuery(params) }),

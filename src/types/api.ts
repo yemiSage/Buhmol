@@ -50,6 +50,7 @@ export type ApiErrorCode =
   | 'HOLD_EXPIRED'
   | 'EMAIL_NOT_VERIFIED'
   | 'ACCOUNT_SUSPENDED'
+  | 'TOKEN_INVALID'
   | 'RATE_LIMITED'
   | 'SERVER_ERROR'
   | 'NETWORK_ERROR'

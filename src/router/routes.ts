@@ -13,6 +13,10 @@ declare module 'vue-router' {
     requiresAuth?: boolean
     /** Signed-in users without one of these roles see Access denied. */
     roles?: UserRole[]
+    /** Signed-in people are sent on to their dashboard (sign in, register, password reset). */
+    guestOnly?: boolean
+    /** Shown in the auth overlay, over the home page. */
+    overlay?: boolean
   }
 }
 
@@ -21,15 +25,69 @@ declare module 'vue-router' {
  *
  * Planned groups (added per phase, see docs/ARCHITECTURE.md, Routing):
  *   Phase 1  /  /locations  /locations/:slug  /advertising-policy  /ad-specifications  ...  layout: public
- *   Phase 2  /sign-in  /register  /account/...  /book/...                                    layout: portal
+ *   Phase 2  /sign-in  /register  ... (overlay on home)   /account/...  /book/...           layout: portal
  *   Phase 3  /admin/...                                          roles: admin, super_admin   layout: admin
  */
+// One loader for every route that shows the home page, so moving between them keeps the page.
+const HomePage = () => import('@/pages/HomePage.vue')
+
+/**
+ * Auth screens open as an overlay on top of the home page (named view `overlay`, rendered by
+ * PublicLayout). Their URLs are real, so links to them work and Back closes them.
+ */
+function authRoute(
+  path: string,
+  name: string,
+  page: () => Promise<unknown>,
+  title: string,
+  guestOnly = true,
+): RouteRecordRaw {
+  return {
+    path,
+    name,
+    components: { default: HomePage, overlay: page as () => Promise<never> },
+    meta: { title, layout: 'public', overlay: true, guestOnly },
+  }
+}
+
 export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: 'home',
-    component: () => import('@/pages/HomePage.vue'),
+    component: HomePage,
     meta: { title: 'Digital billboard advertising in Lagos', layout: 'public' },
+  },
+  authRoute('/sign-in', 'sign-in', () => import('@/pages/auth/SignInPage.vue'), 'Sign in'),
+  authRoute(
+    '/register',
+    'register',
+    () => import('@/pages/auth/RegisterPage.vue'),
+    'Create an account',
+  ),
+  authRoute(
+    '/forgot-password',
+    'forgot-password',
+    () => import('@/pages/auth/ForgotPasswordPage.vue'),
+    'Reset your password',
+  ),
+  authRoute(
+    '/reset-password',
+    'reset-password',
+    () => import('@/pages/auth/ResetPasswordPage.vue'),
+    'Set a new password',
+  ),
+  authRoute(
+    '/verify-email',
+    'verify-email',
+    () => import('@/pages/auth/VerifyEmailPage.vue'),
+    'Confirm your email',
+    false,
+  ),
+  {
+    path: '/account',
+    name: 'account',
+    component: () => import('@/pages/account/OverviewPage.vue'),
+    meta: { title: 'Overview', layout: 'portal', requiresAuth: true, roles: ['customer'] },
   },
   // Static check, so production builds leave the showcase out.
   ...(import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true'

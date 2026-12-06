@@ -18,7 +18,7 @@ import { seedCompanies, seedUsers } from './seed/people'
  * changes survive a refresh. Bump SCHEMA_VERSION whenever the shape of seed data changes; stale
  * saved data is then discarded and re-seeded.
  */
-const SCHEMA_VERSION = 1
+const SCHEMA_VERSION = 2
 const STORAGE_KEY = 'buhmol.mock.db'
 
 export interface MockDb {
@@ -33,6 +33,20 @@ export interface MockDb {
   settings: PlatformSettings
   /** token -> userId */
   sessions: Record<string, string>
+  /** userId -> password, for accounts created or reset in the mock. Seeded users use MOCK_PASSWORD. */
+  passwords: Record<string, string>
+  /** One-time links sent by email: email verification and password reset. */
+  emailTokens: MockEmailToken[]
+}
+
+export interface MockEmailToken {
+  token: string
+  kind: 'verify_email' | 'reset_password'
+  userId: string
+  email: string
+  createdAt: string
+  expiresAt: string
+  usedAt: string | null
 }
 
 function createSeed(now = new Date()): MockDb {
@@ -58,6 +72,8 @@ function createSeed(now = new Date()): MockDb {
       updatedBy: 'usr_chinedu',
     },
     sessions: {},
+    passwords: {},
+    emailTokens: [],
   }
 }
 

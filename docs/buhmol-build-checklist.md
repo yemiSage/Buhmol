@@ -164,15 +164,15 @@ This panel is how demos and QA reach every state without a real backend.
 
 ### Authentication screens [3.2]
 
-- [ ] Register with name, email, phone and password, with inline validation
-- [ ] Choose an account type: Individual or Company
-- [ ] "Check your email" screen and email verification landing page (valid, expired, already verified)
-- [ ] Prompt unverified users to verify before their first booking
-- [ ] Sign in and sign out
-- [ ] Forgot password and reset password landing page (valid or expired link)
-- [ ] Too-many-attempts message, shown when the API returns a rate-limit error
-- [ ] Protected routes redirect to sign in, then back to where the user was going
-- [ ] States: invalid credentials, unverified email, suspended account
+- [x] Register with name, email, phone and password, with inline validation
+- [x] Choose an account type: Individual or Company
+- [x] "Check your email" screen and email verification landing page (valid, expired, already verified)
+- [ ] Prompt unverified users to verify before their first booking (banner and resend in the portal are done; the booking flow still has to block on it)
+- [x] Sign in and sign out
+- [x] Forgot password and reset password landing page (valid or expired link)
+- [x] Too-many-attempts message, shown when the API returns a rate-limit error
+- [x] Protected routes redirect to sign in, then back to where the user was going
+- [x] States: invalid credentials, unverified email, suspended account
 
 ### Profile [3.2]
 

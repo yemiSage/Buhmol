@@ -40,7 +40,7 @@ src/
 ├── components/
 │   ├── ui/                 Design system components (B*), icon registry, tests
 │   ├── layout/             Shared shell parts (headers, footers, sidebars) as phases add them
-│   └── dev/                Development-only tools (DevPanel)
+│   └── dev/                Development-only tools (DevPanel, DevEmailLink)
 ├── composables/            useQuery, useMutation, useListParams, useForm, useDebounced
 ├── config/env.ts           Validated environment variables
 ├── layouts/                Page shells chosen by route meta
@@ -106,7 +106,7 @@ Lives in `services/mock/`. It behaves like a server, not like fixtures:
 | `handlers.ts` | One function per contract method, with the PRD rules                                                                                             |
 | `controls.ts` | Latency, error rate and "fail next request", changed from the dev panel                                                                          |
 
-All seed people use `example.com` addresses and the password `Password123!`. Locations are placeholders until Buhmol confirms the launch locations.
+All seed people use `example.com` addresses and the password `Password123!`. Accounts registered in the mock keep their own password. The mock sends no email: in dev builds, the verify and reset screens show the link that would have been emailed (`DevEmailLink`). Locations are placeholders until Buhmol confirms the launch locations.
 
 ## State
 
@@ -123,22 +123,25 @@ Add a Pinia store only for state that several unrelated screens read and write. 
 
 ## Composables
 
-| Composable                      | Use it for                                                                                                                                     |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useQuery(fetcher, { params })` | Reading data. Exposes `data`, `error`, `status`, `isLoading`, `isInitialLoading`, `refresh`. Ignores stale responses. `params: null` pauses it |
-| `useMutation(fn)`               | Writing data. `run()` never throws; read `status` and `error`                                                                                  |
-| `useListParams()`               | Search (debounced), filters, sort and page for tables. Resets to page 1 when the query changes                                                 |
-| `useForm(schema, initial)`      | Forms with zod. Errors show after blur or submit; server field errors map onto fields                                                          |
-| `useDelayedFlag(ref, 150)`      | Show loading UI only when a request is slow, so fast responses don't flash                                                                     |
-| `usePlannedRoute()`             | Links to pages later work adds. Until the route exists the link uses a fallback (a home page section), so it never lands on Not found          |
+| Composable                      | Use it for                                                                                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useQuery(fetcher, { params })` | Reading data. Exposes `data`, `error`, `status`, `isLoading`, `isInitialLoading`, `refresh`. Ignores stale responses. `params: null` pauses it          |
+| `useMutation(fn)`               | Writing data. `run()` never throws; read `status` and `error`                                                                                           |
+| `useListParams()`               | Search (debounced), filters, sort and page for tables. Resets to page 1 when the query changes                                                          |
+| `useForm(schema, initial)`      | Forms with zod. Errors show after blur or submit; server field errors map onto fields. `errorMessage` overrides the form-level message for chosen codes |
+| `useDelayedFlag(ref, 150)`      | Show loading UI only when a request is slow, so fast responses don't flash                                                                              |
+| `usePlannedRoute()`             | Links to pages later work adds. Until the route exists the link uses a fallback (a home page section), so it never lands on Not found                   |
 
 Conventions: name them `useX`, keep them free of UI, return refs (not reactive objects) so callers can destructure.
 
 ## Routing
 
 - Routes are in `router/routes.ts`; each page loads as its own chunk.
-- Route `meta`: `title`, `layout` (`blank`, `public`; `portal` and `admin` as phases add them), `requiresAuth`, `roles`.
-- The guard waits for the session only on protected routes. Signed-out visitors go to `sign-in` (once it exists) with a `redirect` query; signed-in users without the role go to `/access-denied`.
+- Route `meta`: `title`, `layout` (`blank`, `public`, `portal`; `admin` in Phase 3), `requiresAuth`, `roles`, `guestOnly`, `overlay`.
+- The guard waits for the session only on protected and guest-only routes. Signed-out visitors go to `/sign-in?redirect=…`; signed-in users without the role go to `/access-denied`. Guest-only routes (sign in, register, password reset) send signed-in people on to `redirect` or their dashboard.
+- `redirect` is followed only when it is a path on this site (`lib/auth-redirect.ts`), so a crafted link can't send someone elsewhere after sign-in.
+- **Auth overlay.** `/sign-in`, `/register`, `/forgot-password`, `/reset-password` and `/verify-email` render the home page as the default view and the auth screen in the `overlay` named view, which `PublicLayout` shows in a modal `<dialog>` (`layouts/public/AuthOverlay.vue`). The URLs are real, so links work and Back closes the overlay. Moving between auth screens replaces the history entry. Scroll position is kept while the overlay opens and closes.
+- **Portal.** `/account` uses the `portal` layout: sidebar (collapsible, remembered in `localStorage` `buhmol.sidebar.collapsed`), top bar with breadcrumb, a drawer below 1024px, and the email-confirmation banner. Navigation lives in `layouts/portal/nav.ts`; items whose route doesn't exist yet show as "Soon" and become links once it does.
 - After a deploy, a stale chunk fails to load. The router reloads the page once to pick up the new build.
 - `/design-system` exists only when `VITE_ENABLE_DEV_TOOLS=true`. The check is static, so production builds leave it out.
 
@@ -156,7 +159,7 @@ Planned route groups are listed at the top of `routes.ts`.
 
 Show people `toUserMessage(error)`, never raw server messages or stack traces.
 
-Session expiry (`UNAUTHENTICATED` on a protected screen) should send people to sign in and back. This is wired in Phase 2 with the sign-in page.
+Session expiry: navigating to a protected page signs people in and back. A session that expires while a portal page is open is not handled yet (open item: on `UNAUTHENTICATED`, refresh the session and send them to sign in with `redirect`).
 
 ## Validation
 

@@ -17,12 +17,19 @@ import { onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 const props = withDefaults(
   defineProps<{
     content: string
-    placement?: 'top' | 'bottom'
+    /** `right` is for icon-only items in a collapsed sidebar. */
+    placement?: 'top' | 'bottom' | 'right'
     delay?: number
     disabled?: boolean
   }>(),
   { placement: 'top', delay: 500 },
 )
+
+const placements = {
+  top: 'bottom-full left-1/2 mb-1.5 -translate-x-1/2',
+  bottom: 'top-full left-1/2 mt-1.5 -translate-x-1/2',
+  right: 'top-1/2 left-full ml-2 -translate-y-1/2',
+}
 
 const id = useId()
 const visible = ref(false)
@@ -92,8 +99,8 @@ onBeforeUnmount(() => clearTimeout(timer))
         :id="id"
         role="tooltip"
         :class="[
-          'pointer-events-none absolute left-1/2 z-(--z-tooltip) w-max max-w-60 -translate-x-1/2 rounded-sm bg-neutral-bold px-1.5 py-0.5 text-body-sm text-inverse',
-          placement === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
+          'pointer-events-none absolute z-(--z-tooltip) w-max max-w-60 rounded-sm bg-neutral-bold px-1.5 py-0.5 text-body-sm text-inverse',
+          placements[placement],
         ]"
       >
         {{ content }}

@@ -3,7 +3,7 @@ import type { z } from 'zod'
 import { addDays, daysInclusive, eachDay, rangesOverlap, todayInLagos } from '@/lib/dates'
 import { apiError } from '@/lib/errors'
 import { quoteTotal } from '@/lib/pricing'
-import type { Booking, DayAvailability, Location, User } from '@/types/domain'
+import type { Booking, Company, DayAvailability, Location, User } from '@/types/domain'
 
 import type {
   AuthService,
@@ -14,8 +14,15 @@ import type {
   Services,
   SettingsService,
 } from '../contracts'
-import { cancelBookingSchema, locationInputSchema, signInSchema } from '../contracts/schemas'
-import { getDb, persist } from './db'
+import {
+  cancelBookingSchema,
+  forgotPasswordSchema,
+  locationInputSchema,
+  registerSchema,
+  resetPasswordSchema,
+  signInSchema,
+} from '../contracts/schemas'
+import { getDb, type MockEmailToken, persist } from './db'
 import { queryCollection } from './query'
 import { consumesCapacity } from './seed/bookings'
 import { MOCK_PASSWORD } from './seed/people'
@@ -77,30 +84,173 @@ function canSeeBooking(user: User, booking: Booking) {
 
 // ------------------------------------------------------------------------------------ Auth
 
+const sessionFor = (user: User) => ({
+  user,
+  expiresAt: new Date(Date.now() + SESSION_HOURS * 3_600_000).toISOString(),
+})
+
+/** "08031234567", "8031234567" or "+2348031234567" -> "+234 803 123 4567", as seed data stores it. */
+function formatPhone(phone: string) {
+  const local = phone.replace(/^\+234|^0/, '')
+  return `+234 ${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`
+}
+
+const newId = (prefix: string) => `${prefix}_${crypto.randomUUID().slice(0, 8)}`
+
+const TOKEN_HOURS = { verify_email: 24, reset_password: 1 }
+/** Minimum gap between two emails of the same kind to one person. */
+const RESEND_SECONDS = 60
+
+function lastEmail(kind: MockEmailToken['kind'], userId: string) {
+  return getDb()
+    .emailTokens.filter((t) => t.kind === kind && t.userId === userId)
+    .at(-1)
+}
+
+/** "Sends" a one-time link. Earlier unused links of the same kind stop working. */
+function sendEmailToken(kind: MockEmailToken['kind'], user: User) {
+  const db = getDb()
+  const now = Date.now()
+  for (const t of db.emailTokens) {
+    if (t.kind === kind && t.userId === user.id && !t.usedAt) t.usedAt = new Date(now).toISOString()
+  }
+  db.emailTokens.push({
+    token: crypto.randomUUID(),
+    kind,
+    userId: user.id,
+    email: user.email,
+    createdAt: new Date(now).toISOString(),
+    expiresAt: new Date(now + TOKEN_HOURS[kind] * 3_600_000).toISOString(),
+    usedAt: null,
+  })
+}
+
+function redeemEmailToken(kind: MockEmailToken['kind'], token: string): User {
+  const db = getDb()
+  const record = db.emailTokens.find((t) => t.kind === kind && t.token === token)
+  const user = record && db.users.find((u) => u.id === record.userId)
+  if (!record || !user || record.usedAt || Date.parse(record.expiresAt) <= Date.now()) {
+    throw apiError('TOKEN_INVALID', 'This link has expired or was already used.')
+  }
+  record.usedAt = nowIso()
+  return user
+}
+
 const auth: AuthService = {
   getSession: () =>
     simulate(() => {
       const user = currentUser()
-      return user
-        ? { user, expiresAt: new Date(Date.now() + SESSION_HOURS * 3_600_000).toISOString() }
-        : null
+      return user ? sessionFor(user) : null
     }),
 
   signIn: (input) =>
     simulate(() => {
       const { email, password } = validate(signInSchema, input)
       const user = getDb().users.find((u) => u.email.toLowerCase() === email.toLowerCase())
-      if (!user || password !== MOCK_PASSWORD) {
+      if (!user || password !== (getDb().passwords[user.id] ?? MOCK_PASSWORD)) {
         throw apiError('UNAUTHENTICATED', 'Email or password is incorrect.')
       }
       if (user.status === 'suspended') {
         throw apiError('ACCOUNT_SUSPENDED', 'This account is suspended. Contact Buhmol support.')
       }
       startSession(user.id)
-      return { user, expiresAt: new Date(Date.now() + SESSION_HOURS * 3_600_000).toISOString() }
+      return sessionFor(user)
     }),
 
   signOut: () => simulate(() => endSession()),
+
+  register: (input) =>
+    simulate(() => {
+      const data = validate(registerSchema, input)
+      const db = getDb()
+      const email = data.email.trim().toLowerCase()
+      if (db.users.some((u) => u.email.toLowerCase() === email)) {
+        throw apiError('VALIDATION_ERROR', 'Some details need fixing.', {
+          email: 'An account with this email already exists. Sign in instead.',
+        })
+      }
+      const createdAt = nowIso()
+      const phone = formatPhone(data.phone)
+      let company: Company | null = null
+      if (data.accountType === 'company') {
+        company = {
+          id: newId('cmp'),
+          name: data.companyName,
+          cacNumber: null,
+          email,
+          phone,
+          address: '',
+          status: 'active',
+          createdAt,
+        }
+        db.companies.push(company)
+      }
+      const user: User = {
+        id: newId('usr'),
+        name: data.name,
+        email,
+        phone,
+        role: 'customer',
+        accountType: data.accountType,
+        companyId: company?.id ?? null,
+        companyRole: company ? 'owner' : null,
+        emailVerified: false,
+        status: 'active',
+        createdAt,
+      }
+      db.users.push(user)
+      db.passwords[user.id] = data.password
+      sendEmailToken('verify_email', user)
+      startSession(user.id)
+      persist()
+      return sessionFor(user)
+    }),
+
+  verifyEmail: (token) =>
+    simulate(() => {
+      const user = redeemEmailToken('verify_email', token)
+      user.emailVerified = true
+      persist()
+      return user
+    }),
+
+  resendVerification: () =>
+    simulate(() => {
+      const user = requireUser()
+      if (user.emailVerified) return
+      const last = lastEmail('verify_email', user.id)
+      if (last && Date.now() - Date.parse(last.createdAt) < RESEND_SECONDS * 1000) {
+        throw apiError('RATE_LIMITED', 'We just sent one. Wait a minute before asking again.')
+      }
+      sendEmailToken('verify_email', user)
+      persist()
+    }),
+
+  requestPasswordReset: (input) =>
+    simulate(() => {
+      const { email } = validate(forgotPasswordSchema, input)
+      const user = getDb().users.find(
+        (u) => u.email.toLowerCase() === email.toLowerCase() && u.status === 'active',
+      )
+      if (!user) return
+      const last = lastEmail('reset_password', user.id)
+      // Rate limited quietly: an error here would reveal that the account exists.
+      if (last && Date.now() - Date.parse(last.createdAt) < RESEND_SECONDS * 1000) return
+      sendEmailToken('reset_password', user)
+      persist()
+    }),
+
+  resetPassword: (input) =>
+    simulate(() => {
+      const { token, password } = validate(resetPasswordSchema, input)
+      const user = redeemEmailToken('reset_password', token)
+      const db = getDb()
+      db.passwords[user.id] = password
+      for (const [key, userId] of Object.entries(db.sessions)) {
+        if (userId === user.id) delete db.sessions[key]
+      }
+      persist()
+    }),
 }
 
 // ------------------------------------------------------------------------------------ Locations

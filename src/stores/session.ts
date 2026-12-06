@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
-import { api, type SignInInput } from '@/services'
+import { api, type RegisterInput, type SignInInput } from '@/services'
 import type { User, UserRole } from '@/types/domain'
 
 /**
@@ -43,6 +43,18 @@ export const useSessionStore = defineStore('session', () => {
   async function signIn(input: SignInInput) {
     const session = await api.auth.signIn(input)
     user.value = session.user
+    return session.user
+  }
+
+  async function register(input: RegisterInput) {
+    const session = await api.auth.register(input)
+    user.value = session.user
+    return session.user
+  }
+
+  /** Takes a fresher copy of the signed-in user, e.g. after they confirm their email. */
+  function updateUser(next: User) {
+    if (user.value?.id === next.id) user.value = next
   }
 
   async function signOut() {
@@ -59,5 +71,17 @@ export const useSessionStore = defineStore('session', () => {
     await ensureLoaded()
   }
 
-  return { user, ready, isSignedIn, isStaff, hasRole, ensureLoaded, signIn, signOut, refresh }
+  return {
+    user,
+    ready,
+    isSignedIn,
+    isStaff,
+    hasRole,
+    ensureLoaded,
+    signIn,
+    register,
+    updateUser,
+    signOut,
+    refresh,
+  }
 })

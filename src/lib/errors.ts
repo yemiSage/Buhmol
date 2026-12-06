@@ -39,6 +39,7 @@ const statusByCode: Record<ApiErrorCode, number> = {
   HOLD_EXPIRED: 410,
   EMAIL_NOT_VERIFIED: 403,
   ACCOUNT_SUSPENDED: 403,
+  TOKEN_INVALID: 410,
   RATE_LIMITED: 429,
   SERVER_ERROR: 500,
   NETWORK_ERROR: 0,
@@ -65,6 +66,7 @@ const friendlyMessages: Partial<Record<ApiErrorCode, string>> = {
   RATE_LIMITED: 'Too many attempts. Wait a minute, then try again.',
   UNAUTHENTICATED: 'Your session has ended. Sign in again to continue.',
   FORBIDDEN: "You don't have access to this.",
+  TOKEN_INVALID: 'This link has expired or was already used. Ask for a new one.',
 }
 
 /** The message to show a person for any thrown value. */

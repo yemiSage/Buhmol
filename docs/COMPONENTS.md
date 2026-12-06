@@ -34,7 +34,7 @@ Square, icon only. `label` is required; it becomes the accessible name and the t
 
 ### BTooltip
 
-Wraps one focusable element and names or explains it. 500ms delay, immediate on focus, neighbours open at once for 300ms after one closes, Escape hides. Never put essential information or links in a tooltip; touch screens can't show it.
+Wraps one focusable element and names or explains it. `placement` top (default), bottom, or right (icon-only items in the collapsed sidebar). 500ms delay, immediate on focus, neighbours open at once for 300ms after one closes, Escape hides. Never put essential information or links in a tooltip; touch screens can't show it.
 
 ## Forms
 
@@ -147,11 +147,27 @@ To add an icon:
 
 Layout pieces in `components/layout`, used by the `public` layout:
 
-| Component                | Notes                                                                                                                                          |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PublicHeader`           | Logo, section links, Sign in, Book a slot. Sticky; gains a border on scroll. Below 768px the links move into a disclosure menu (Escape closes) |
-| `PublicFooter`           | Logo and tagline, link columns from `layouts/public/site.ts`, faint watermark mark. Contact details show once `SITE_CONTACT` is filled in      |
-| `BrandLogo`, `BrandMark` | Placeholder logo until Buhmol supplies one: a screen split into the 8 slots of the loop                                                        |
+| Component                | Notes                                                                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PublicHeader`           | Logo, section links, Sign in (Dashboard when signed in), Book a slot. Sticky; gains a border on scroll. Below 768px the links move into a disclosure menu (Escape closes) |
+| `PublicFooter`           | Logo and tagline, link columns from `layouts/public/site.ts`, faint watermark mark. Contact details show once `SITE_CONTACT` is filled in                                 |
+| `BrandLogo`, `BrandMark` | Placeholder logo until Buhmol supplies one: a screen split into the 8 slots of the loop                                                                                   |
+
+The auth overlay (`layouts/public/AuthOverlay.vue`) holds the sign-in, register, password and email screens from `pages/auth/`. Its right half (`AuthShowcase`) reuses the hero's `BillboardPoster`.
+
+## Customer portal
+
+Shell pieces in `components/layout/portal`, used by the `portal` layout:
+
+| Component           | Notes                                                                                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `PortalSidebar`     | `mode="rail"` (desktop, collapses to icons) or `mode="drawer"` (below 1024px, in a modal `<dialog>`). Groups from `layouts/portal/nav.ts` |
+| `PortalNavLink`     | Active item is a white raised pill. A route that doesn't exist yet renders muted with "Soon", not as a link. Collapsed: icon plus tooltip |
+| `PortalUserMenu`    | Avatar, name, verified mark, email, and a disclosure with "Back to the website" and "Sign out". Closes on outside click and Escape        |
+| `PortalTopbar`      | Menu button (small screens), breadcrumb from `meta.title`, link back to the website                                                       |
+| `EmailVerifyBanner` | Warning section message with "Resend email" until the email is confirmed (PRD 3.2: verify before the first booking)                       |
+
+The overview's panels, stat cards and charts live in `pages/account/parts/`. Move them to `components/` when the admin overview needs the same pieces. Charts use the `chart-*` colour tokens and always carry a legend with counts, so colour is never the only cue.
 
 Home page sections live in `pages/home/` (`sections/`, `parts/`, and the hero `scene/`). They aren't general components; move one to `components/` when a second page needs it (the location card will, on the locations page).
 
@@ -159,13 +175,13 @@ Home page sections live in `pages/home/` (`sections/`, `parts/`, and the hero `s
 
 Added in the phase that first needs them, following the same rules:
 
-| Component                                  | Phase | Notes                                                     |
-| ------------------------------------------ | ----- | --------------------------------------------------------- |
-| Photo gallery, map                         | 1     | Map provider is an open question                          |
-| Date range picker with availability        | 2     | Shows free slots per day; the heart of booking            |
-| File upload with progress and checks       | 2     | Ad upload; format, size and duration checks before upload |
-| Stepper                                    | 2     | Booking flow steps                                        |
-| Dropdown menu                              | 2     | Row actions, account menu                                 |
-| Portal and admin shells (sidebar, top bar) | 2, 3  | `layouts/`                                                |
-| Filters bar, date range filter             | 3     | Admin lists                                               |
-| Stat tile, simple charts                   | 3     | Overview and reports                                      |
+| Component                            | Phase | Notes                                                     |
+| ------------------------------------ | ----- | --------------------------------------------------------- |
+| Photo gallery, map                   | 1     | Map provider is an open question                          |
+| Date range picker with availability  | 2     | Shows free slots per day; the heart of booking            |
+| File upload with progress and checks | 2     | Ad upload; format, size and duration checks before upload |
+| Stepper                              | 2     | Booking flow steps                                        |
+| Dropdown menu                        | 2     | Row actions (the account menu is a simple disclosure)     |
+| Admin shell (sidebar, top bar)       | 3     | Reuse the portal shell pieces                             |
+| Filters bar, date range filter       | 3     | Admin lists                                               |
+| Stat tile, simple charts             | 3     | Promote the portal overview's pieces                      |

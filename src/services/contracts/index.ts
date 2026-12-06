@@ -25,9 +25,21 @@ import type {
   User,
 } from '@/types/domain'
 
-import type { LocationInput, SignInInput } from './schemas'
+import type {
+  ForgotPasswordInput,
+  LocationInput,
+  RegisterInput,
+  ResetPasswordInput,
+  SignInInput,
+} from './schemas'
 
-export type { LocationInput, SignInInput } from './schemas'
+export type {
+  ForgotPasswordInput,
+  LocationInput,
+  RegisterInput,
+  ResetPasswordInput,
+  SignInInput,
+} from './schemas'
 
 // ------------------------------------------------------------------------------------ Auth
 
@@ -41,6 +53,22 @@ export interface AuthService {
   getSession(): Promise<Session | null>
   signIn(input: SignInInput): Promise<Session>
   signOut(): Promise<void>
+  /**
+   * Creates an individual or company account (the person becomes the company's owner), signs them
+   * in and sends a verification email. VALIDATION_ERROR on `email` if the address is taken.
+   */
+  register(input: RegisterInput): Promise<Session>
+  /** Confirms the address from the emailed link. TOKEN_INVALID if the link is wrong, used or old. */
+  verifyEmail(token: string): Promise<User>
+  /** Signed-in, unverified users only. RATE_LIMITED within a minute of the last email. */
+  resendVerification(): Promise<void>
+  /**
+   * Emails a reset link if the address has an account. Always succeeds, so the response never
+   * reveals whether an email is registered.
+   */
+  requestPasswordReset(input: ForgotPasswordInput): Promise<void>
+  /** Sets a new password from the emailed link and ends other sessions. TOKEN_INVALID as above. */
+  resetPassword(input: ResetPasswordInput): Promise<void>
 }
 
 // ------------------------------------------------------------------------------------ Locations

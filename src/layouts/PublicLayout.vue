@@ -1,6 +1,12 @@
 <script setup lang="ts">
+import { useRoute } from 'vue-router'
+
 import PublicFooter from '@/components/layout/PublicFooter.vue'
 import PublicHeader from '@/components/layout/PublicHeader.vue'
+
+import AuthOverlay from './public/AuthOverlay.vue'
+
+const route = useRoute()
 </script>
 
 <template>
@@ -11,4 +17,5 @@ import PublicHeader from '@/components/layout/PublicHeader.vue'
     </main>
     <PublicFooter />
   </div>
+  <AuthOverlay v-if="route.meta.overlay" />
 </template>

@@ -70,6 +70,9 @@ export const icons = {
   document: { icon: 'DocumentText' },
   question: { icon: 'MessageQuestion' },
   quote: { icon: 'QuoteUp' },
+  sidebar: { icon: 'SidebarLeft' },
+  verified: { icon: 'Verify' },
+  externalLink: { icon: 'ExportSquare' },
 } as const satisfies Record<string, { icon: IconsaxName; rotate?: number }>
 
 export type IconName = keyof typeof icons

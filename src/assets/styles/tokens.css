@@ -175,6 +175,14 @@
   --ds-background-accent-purple-subtler: var(--palette-lavender-200);
   --ds-background-accent-gray-subtlest: var(--palette-cream-300);
 
+  /* Chart series (Buhmol extension). Fixed order, checked for colour-blind separation and 3:1
+     contrast on white. "Done" is the neutral bucket. Charts always add a legend and labels. */
+  --ds-chart-attention: var(--palette-orange-600);
+  --ds-chart-progress: var(--palette-blue-700);
+  --ds-chart-live: var(--palette-lime-700);
+  --ds-chart-done: var(--palette-neutral-500);
+  --ds-chart-empty: var(--palette-neutral-200a);
+
   --ds-background-disabled: var(--palette-neutral-200a);
   --ds-background-input: var(--palette-neutral-0);
   --ds-background-input-hovered: var(--palette-neutral-100);

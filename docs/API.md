@@ -71,7 +71,8 @@ Every non-2xx response has this body:
 | `CONFLICT`           | 409  | Valid request, but the current state doesn't allow it (cancelling a completed booking) |
 | `SLOTS_UNAVAILABLE`  | 409  | The requested slots are no longer free                                                 |
 | `HOLD_EXPIRED`       | 410  | The slot hold lapsed before payment                                                    |
-| `RATE_LIMITED`       | 429  | Too many attempts (sign-in)                                                            |
+| `TOKEN_INVALID`      | 410  | An emailed link (verification, password reset) is wrong, already used or expired       |
+| `RATE_LIMITED`       | 429  | Too many attempts (sign-in, resending emails)                                          |
 | `SERVER_ERROR`       | 500  | Anything unexpected                                                                    |
 
 `NETWORK_ERROR` and `TIMEOUT` are produced by the client only.
@@ -92,7 +93,17 @@ The mock uses a token in `localStorage` (`buhmol.mock.session`) only because it 
 | `POST /auth/sign-in`  | `{ email, password }` | `Session`           | `UNAUTHENTICATED` for a wrong email or password (one message, never say which was wrong), `VALIDATION_ERROR` for empty or malformed input, `ACCOUNT_SUSPENDED`, `RATE_LIMITED` |
 | `POST /auth/sign-out` |                       | `204`               |                                                                                                                                                                                |
 
+| `POST /auth/register` | `RegisterInput` | `Session` | Creates the account and signs it in with `emailVerified: false`, then emails a verification link. `accountType: "company"` also creates the `Company` with the person as `owner`. A taken email is `VALIDATION_ERROR` with `fieldErrors.email` |
+| `POST /auth/verify-email` | `{ token }` | `User` | Works signed out (people open the email on another device). `TOKEN_INVALID` if wrong, used or older than 24 hours |
+| `POST /auth/resend-verification` | | `204` | Signed in. `RATE_LIMITED` within 60 seconds of the last email. No-op when already verified |
+| `POST /auth/forgot-password` | `{ email }` | `204` | Always `204`, whether or not the email has an account, so it can't reveal who is registered. Emails a link valid for 1 hour; a newer link retires older ones |
+| `POST /auth/reset-password` | `{ token, password }` | `204` | `TOKEN_INVALID` as above. Ends every session of that user. Does not sign in |
+
 `Session` is `{ user: User, expiresAt: IsoDateTime }`.
+
+`RegisterInput` is `{ accountType, name, companyName, email, phone, password, acceptTerms }`. `companyName` is required for company accounts and ignored otherwise. `phone` accepts Nigerian mobile numbers with or without `0` or `+234`; the API stores it as `+234 803 123 4567`. Passwords need 8 to 128 characters with a letter and a number. Rules are in `src/services/contracts/schemas.ts`; the backend should enforce the same ones.
+
+**For the backend:** email links point at the site: `/verify-email?token=…` and `/reset-password?token=…`.
 
 ### Locations
 
@@ -150,9 +161,6 @@ Proposals for later phases. Shapes reuse the domain types.
 
 | Method and path                                                                                                                                  | Purpose                                                                                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /auth/register`                                                                                                                            | Individual or company account. Sends a verification email                                                                                                       |
-| `POST /auth/verify-email`, `POST /auth/resend-verification`                                                                                      | Email verification                                                                                                                                              |
-| `POST /auth/forgot-password`, `POST /auth/reset-password`                                                                                        | Password reset                                                                                                                                                  |
 | `GET /me`, `PATCH /me`                                                                                                                           | Profile                                                                                                                                                         |
 | `GET /companies/:id/members`, `POST /companies/:id/invitations`, `PATCH /companies/:id/members/:userId`, `DELETE /companies/:id/members/:userId` | Company members and roles (PRD 5.3). Removing a member never removes the company's bookings                                                                     |
 | `POST /bookings`                                                                                                                                 | Create a booking and **hold** its slots for `holdMinutes`. Returns `Booking` in `pending_payment` with `holdExpiresAt`. `SLOTS_UNAVAILABLE` if capacity is gone |

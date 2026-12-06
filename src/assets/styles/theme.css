@@ -97,6 +97,11 @@
   --background-color-accent-purple-subtlest: var(--ds-background-accent-purple-subtlest);
   --background-color-accent-purple-subtler: var(--ds-background-accent-purple-subtler);
   --background-color-accent-gray-subtlest: var(--ds-background-accent-gray-subtlest);
+  --background-color-chart-attention: var(--ds-chart-attention);
+  --background-color-chart-progress: var(--ds-chart-progress);
+  --background-color-chart-live: var(--ds-chart-live);
+  --background-color-chart-done: var(--ds-chart-done);
+  --background-color-chart-empty: var(--ds-chart-empty);
   --background-color-disabled: var(--ds-background-disabled);
   --background-color-input: var(--ds-background-input);
   --background-color-input-hovered: var(--ds-background-input-hovered);

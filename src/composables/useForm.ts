@@ -1,7 +1,7 @@
 import { computed, reactive, ref } from 'vue'
 import type { z } from 'zod'
 
-import { toUserMessage, type ApiError } from '@/lib/errors'
+import { isApiError, toUserMessage, type ApiError } from '@/lib/errors'
 
 /**
  * Form state with zod validation, plus server errors mapped onto fields.
@@ -16,7 +16,17 @@ import { toUserMessage, type ApiError } from '@/lib/errors'
  * - Server VALIDATION_ERROR field messages appear on the matching fields.
  * - Submit buttons stay enabled. Errors explain what to fix instead.
  */
-export function useForm<S extends z.ZodObject>(schema: S, initialValues: z.input<S>) {
+export function useForm<S extends z.ZodObject>(
+  schema: S,
+  initialValues: z.input<S>,
+  options: {
+    /**
+     * The form-level message for an error, when the generic one would mislead. Sign-in uses the
+     * server's "Email or password is incorrect." instead of "Your session has ended".
+     */
+    errorMessage?: (error: ApiError) => string | null
+  } = {},
+) {
   type Values = z.input<S>
   type Field = keyof Values & string
 
@@ -84,7 +94,8 @@ export function useForm<S extends z.ZodObject>(schema: S, initialValues: z.input
         serverErrors.value = error.fieldErrors
         requestAnimationFrame(focusFirstError)
       } else {
-        formError.value = toUserMessage(error)
+        formError.value =
+          (isApiError(error) ? options.errorMessage?.(error) : null) ?? toUserMessage(error)
       }
       return false
     } finally {

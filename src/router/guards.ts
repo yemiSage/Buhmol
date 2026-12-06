@@ -1,5 +1,6 @@
 import type { Router } from 'vue-router'
 
+import { homePathFor, safeRedirect } from '@/lib/auth-redirect'
 import { useSessionStore } from '@/stores/session'
 
 const APP_NAME = 'Buhmol Media'
@@ -7,7 +8,7 @@ const APP_NAME = 'Buhmol Media'
 export function installGuards(router: Router) {
   router.beforeEach(async (to) => {
     const session = useSessionStore()
-    const needsSession = to.meta.requiresAuth || to.meta.roles
+    const needsSession = to.meta.requiresAuth || to.meta.roles || to.meta.guestOnly
 
     // Public pages don't wait for the session check; protected ones do.
     if (!needsSession) {
@@ -16,6 +17,11 @@ export function installGuards(router: Router) {
     }
     await session.ensureLoaded()
 
+    if (to.meta.guestOnly) {
+      return session.isSignedIn
+        ? (safeRedirect(to.query.redirect) ?? homePathFor(session.user, router))
+        : true
+    }
     if (!session.isSignedIn) {
       return router.hasRoute('sign-in')
         ? { name: 'sign-in', query: { redirect: to.fullPath } }

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { BButton, BIcon } from '@/components/ui'
 import { usePlannedRoute } from '@/composables/usePlannedRoute'
 import { homeSection, homeSections } from '@/layouts/public/site'
+import { homePathFor } from '@/lib/auth-redirect'
+import { useSessionStore } from '@/stores/session'
 
 import BrandLogo from './BrandLogo.vue'
 
@@ -13,8 +15,17 @@ import BrandLogo from './BrandLogo.vue'
  * a border once the page scrolls. Below 768px the links move into a disclosure menu.
  */
 const route = useRoute()
+const router = useRouter()
+const session = useSessionStore()
 const planned = usePlannedRoute()
 const bookRoute = planned('/locations', homeSection('#locations'))
+
+/** Signed-in people get a way back to their dashboard instead of Sign in. */
+const account = computed(() =>
+  session.isSignedIn
+    ? { to: homePathFor(session.user, router), label: 'Dashboard' }
+    : { to: '/sign-in', label: 'Sign in' },
+)
 
 const menuOpen = ref(false)
 const scrolled = ref(false)
@@ -76,8 +87,8 @@ watch(
       </nav>
 
       <div class="ml-auto flex items-center gap-2 md:ml-0">
-        <BButton :to="planned('/sign-in')" appearance="subtle" class="hidden! sm:inline-flex!">
-          Sign in
+        <BButton :to="account.to" appearance="subtle" class="hidden! sm:inline-flex!">
+          {{ account.label }}
         </BButton>
         <BButton :to="bookRoute" appearance="bold">Book a slot</BButton>
         <button
@@ -111,7 +122,7 @@ watch(
           </RouterLink>
         </li>
         <li class="mt-2 border-t border-canvas pt-3 sm:hidden">
-          <BButton :to="planned('/sign-in')" full-width>Sign in</BButton>
+          <BButton :to="account.to" full-width>{{ account.label }}</BButton>
         </li>
       </ul>
     </nav>

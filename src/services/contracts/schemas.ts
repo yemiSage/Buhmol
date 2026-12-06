@@ -12,6 +12,52 @@ export const signInSchema = z.object({
 })
 export type SignInInput = z.infer<typeof signInSchema>
 
+/** At least 8 characters with a letter and a number. Long passphrases are welcome. */
+export const passwordSchema = z
+  .string()
+  .min(8, 'Use at least 8 characters')
+  .max(128, 'Use 128 characters or fewer')
+  .regex(/[A-Za-z]/, 'Include at least one letter')
+  .regex(/\d/, 'Include at least one number')
+
+/** Nigerian mobile numbers: 0803 123 4567, 803 123 4567 or +234 803 123 4567. Spaces are fine. */
+export const nigerianPhoneSchema = z
+  .string()
+  .trim()
+  .transform((value) => value.replace(/[\s-]/g, ''))
+  .pipe(
+    z
+      .string()
+      .regex(/^(?:\+234|0)?[789][01]\d{8}$/, 'Enter a Nigerian mobile number, like 803 123 4567'),
+  )
+
+export const registerSchema = z
+  .object({
+    accountType: z.enum(['individual', 'company']),
+    name: z.string().trim().min(2, 'Enter your full name').max(80, 'Use 80 characters or fewer'),
+    companyName: z.string().trim().max(120, 'Use 120 characters or fewer'),
+    email: z.email('Enter an email address, like you@company.com'),
+    phone: nigerianPhoneSchema,
+    password: passwordSchema,
+    acceptTerms: z.boolean().refine((value) => value, 'Agree to the terms to create an account'),
+  })
+  .refine((data) => data.accountType === 'individual' || data.companyName.length >= 2, {
+    path: ['companyName'],
+    message: "Enter your company's name",
+  })
+export type RegisterInput = z.input<typeof registerSchema>
+
+export const forgotPasswordSchema = z.object({
+  email: z.email('Enter the email address you signed up with'),
+})
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1),
+  password: passwordSchema,
+})
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>
+
 export const locationInputSchema = z.object({
   name: z.string().trim().min(3, 'Name must be at least 3 characters').max(80),
   area: z.string().trim().min(2, 'Enter the area, for example Lekki Phase 1').max(60),
