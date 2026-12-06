@@ -1,25 +1,45 @@
 <script setup lang="ts">
-import { BButton } from '@/components/ui'
+import { computed } from 'vue'
 
-const showDesignSystem = import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true'
+import { useQuery } from '@/composables/useQuery'
+import { api } from '@/services'
+
+import CtaSection from './home/sections/CtaSection.vue'
+import FaqSection from './home/sections/FaqSection.vue'
+import FeaturesSection from './home/sections/FeaturesSection.vue'
+import HeroSection from './home/sections/HeroSection.vue'
+import HowItWorksSection from './home/sections/HowItWorksSection.vue'
+import LocationsSection from './home/sections/LocationsSection.vue'
+import PricingSection from './home/sections/PricingSection.vue'
+import TestimonialSection from './home/sections/TestimonialSection.vue'
+import WhySection from './home/sections/WhySection.vue'
+
+/**
+ * Home page (BC-01). Locations load once here and feed the hero, the locations cards, pricing and
+ * the closing call to action. Each section shows its own loading and error state.
+ */
+const locationsQuery = useQuery(() => api.locations.list({ pageSize: 50 }))
+const locations = computed(() => locationsQuery.data.value?.items ?? null)
 </script>
 
 <template>
-  <section class="ds-container flex min-h-dvh flex-col items-start justify-center gap-6 py-16">
-    <p class="text-body-sm font-medium text-subtle">Buhmol Media · Foundation build</p>
-    <h1 class="max-w-2xl text-display-md text-default">Digital billboard advertising in Lagos.</h1>
-    <p class="max-w-xl text-body-lg text-subtle">
-      The project foundation is in place. The public website starts in Phase 1, after the foundation
-      is reviewed and approved.
-    </p>
-    <BButton
-      v-if="showDesignSystem"
-      appearance="primary"
-      size="lg"
-      to="/design-system"
-      icon-after="arrowRight"
-    >
-      Open the design system
-    </BButton>
-  </section>
+  <HeroSection :locations="locations" />
+  <WhySection />
+  <HowItWorksSection />
+  <FeaturesSection />
+  <LocationsSection
+    :locations="locations"
+    :status="locationsQuery.status.value"
+    :error="locationsQuery.error.value"
+    @retry="locationsQuery.refresh"
+  />
+  <TestimonialSection />
+  <PricingSection
+    :locations="locations"
+    :locations-status="locationsQuery.status.value"
+    :locations-error="locationsQuery.error.value"
+    @retry-locations="locationsQuery.refresh"
+  />
+  <FaqSection />
+  <CtaSection :locations="locations" />
 </template>

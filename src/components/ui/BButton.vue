@@ -15,7 +15,8 @@ import type { IconName } from './icons'
  */
 const props = withDefaults(
   defineProps<{
-    appearance?: 'primary' | 'default' | 'subtle' | 'danger' | 'warning'
+    /** `bold` is dark neutral, for public-site calls to action on warm surfaces. */
+    appearance?: 'primary' | 'bold' | 'default' | 'subtle' | 'danger' | 'warning'
     /** sm 32px (dense admin UI) · md 40px (default) · lg 48px (marketing calls to action) */
     size?: 'sm' | 'md' | 'lg'
     type?: 'button' | 'submit' | 'reset'
@@ -50,6 +51,7 @@ const linkProps = computed<Record<string, unknown>>(() =>
 
 const appearanceClass = {
   primary: 'bg-brand-bold text-inverse hover:bg-brand-bold-hovered active:bg-brand-bold-pressed',
+  bold: 'bg-neutral-bold text-inverse hover:bg-neutral-bold-hovered active:bg-neutral-bold-pressed',
   default:
     'bg-surface text-subtle border border-default shadow-[0_1px_1px_#1e1f210f] hover:bg-neutral-subtle-hovered active:bg-neutral-subtle-pressed',
   subtle:

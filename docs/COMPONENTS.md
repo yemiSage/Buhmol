@@ -20,7 +20,7 @@ Every component is shown with its states at `/design-system`. Props are typed an
 
 ### BButton
 
-`appearance`: `primary` (one per area: the main action), `default`, `subtle` (secondary actions in toolbars and footers), `warning`, `danger` (destructive). `size`: `sm` 32px (dense admin), `md` 40px (default), `lg` 48px (public calls to action).
+`appearance`: `primary` (one per area: the main action), `bold` (dark neutral, the main action on public pages, where the warm surfaces suit it better than the placeholder blue), `default`, `subtle` (secondary actions in toolbars and footers), `warning`, `danger` (destructive). `size`: `sm` 32px (dense admin), `md` 40px (default), `lg` 48px (public calls to action).
 
 - `loading` shows a spinner, keeps the width and **ignores clicks**, so a form can't be submitted twice.
 - `disabled` is a last resort. Prefer an enabled button that explains what's missing.
@@ -40,14 +40,15 @@ Wraps one focusable element and names or explains it. 500ms delay, immediate on 
 
 All fields share `BFormField` (label, required marker or "(optional)", hint, error, ids and `aria-describedby`). Pass `label` always; `hideLabel` only when the context is obvious (a search box above a table), and the label is still read aloud.
 
-| Component     | Use                                                                                                                                                                         |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BTextField`  | Single-line text. `type` email, tel, password (with show and hide), search, number, url. `prefix` and `suffix` for "₦", "+234", units. `clearable` for search. `iconBefore` |
-| `BTextarea`   | Multi-line text. Grows with content up to `maxRows`. `maxlength` adds a live counter                                                                                        |
-| `BSelect`     | Native select, one choice from many. `placeholder` makes an empty first option. Native, so it works with every screen reader and phone picker                               |
-| `BCheckbox`   | Independent yes or no. `v-model` boolean, or an array with `value` for groups. `indeterminate` for "select all"                                                             |
-| `BRadioGroup` | One of 2 to 5 options that should all stay visible. Options can have descriptions                                                                                           |
-| `BSwitch`     | A setting that applies immediately. If it needs Save, use a checkbox                                                                                                        |
+| Component           | Use                                                                                                                                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BTextField`        | Single-line text. `type` email, tel, password (with show and hide), search, number, url. `prefix` and `suffix` for "₦", "+234", units. `clearable` for search. `iconBefore`                                    |
+| `BTextarea`         | Multi-line text. Grows with content up to `maxRows`. `maxlength` adds a live counter                                                                                                                           |
+| `BSelect`           | Native select, one choice from many. `placeholder` makes an empty first option. Native, so it works with every screen reader and phone picker                                                                  |
+| `BCheckbox`         | Independent yes or no. `v-model` boolean, or an array with `value` for groups. `indeterminate` for "select all"                                                                                                |
+| `BRadioGroup`       | One of 2 to 5 options that should all stay visible. Options can have descriptions                                                                                                                              |
+| `BSwitch`           | A setting that applies immediately. If it needs Save, use a checkbox                                                                                                                                           |
+| `BSegmentedControl` | One of 2 to 5 short options that change what's shown next to it (booking length on pricing, slots per loop). A radio group underneath; the selected pill slides. `label` names the group, `showLabel` shows it |
 
 Mark either the required fields or the optional ones in a form, whichever is rarer. Errors come from `useForm` (see [ARCHITECTURE.md](ARCHITECTURE.md), Validation).
 
@@ -142,14 +143,25 @@ To add an icon:
 
 `icon-paths.ts` is generated. Don't edit it by hand.
 
+## Public site
+
+Layout pieces in `components/layout`, used by the `public` layout:
+
+| Component                | Notes                                                                                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PublicHeader`           | Logo, section links, Sign in, Book a slot. Sticky; gains a border on scroll. Below 768px the links move into a disclosure menu (Escape closes) |
+| `PublicFooter`           | Logo and tagline, link columns from `layouts/public/site.ts`, faint watermark mark. Contact details show once `SITE_CONTACT` is filled in      |
+| `BrandLogo`, `BrandMark` | Placeholder logo until Buhmol supplies one: a screen split into the 8 slots of the loop                                                        |
+
+Home page sections live in `pages/home/` (`sections/`, `parts/`, and the hero `scene/`). They aren't general components; move one to `components/` when a second page needs it (the location card will, on the locations page).
+
 ## Planned components
 
 Added in the phase that first needs them, following the same rules:
 
 | Component                                  | Phase | Notes                                                     |
 | ------------------------------------------ | ----- | --------------------------------------------------------- |
-| Site header, footer, mobile menu           | 1     | `components/layout`, public layout                        |
-| Location card, photo gallery, map          | 1     | Map provider is an open question                          |
+| Photo gallery, map                         | 1     | Map provider is an open question                          |
 | Date range picker with availability        | 2     | Shows free slots per day; the heart of booking            |
 | File upload with progress and checks       | 2     | Ad upload; format, size and duration checks before upload |
 | Stepper                                    | 2     | Booking flow steps                                        |

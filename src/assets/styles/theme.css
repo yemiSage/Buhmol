@@ -29,6 +29,7 @@
   --text-color-success: var(--ds-text-success);
   --text-color-information: var(--ds-text-information);
   --text-color-discovery: var(--ds-text-discovery);
+  --text-color-accent-green: var(--ds-text-accent-green);
   --text-color-link: var(--ds-link);
   --text-color-link-pressed: var(--ds-link-pressed);
 
@@ -44,12 +45,14 @@
   --text-color-icon-success: var(--ds-icon-success);
   --text-color-icon-information: var(--ds-icon-information);
   --text-color-icon-discovery: var(--ds-icon-discovery);
+  --text-color-icon-accent-green: var(--ds-icon-accent-green);
 
   /* bg-* */
   --background-color-surface: var(--ds-surface);
   --background-color-surface-hovered: var(--ds-surface-hovered);
   --background-color-surface-pressed: var(--ds-surface-pressed);
   --background-color-surface-sunken: var(--ds-surface-sunken);
+  --background-color-canvas: var(--ds-surface-canvas);
   --background-color-surface-raised: var(--ds-surface-raised);
   --background-color-surface-raised-hovered: var(--ds-surface-raised-hovered);
   --background-color-surface-overlay: var(--ds-surface-overlay);
@@ -87,6 +90,13 @@
   --background-color-information-bold: var(--ds-background-information-bold);
   --background-color-discovery: var(--ds-background-discovery);
   --background-color-discovery-bold: var(--ds-background-discovery-bold);
+  --background-color-accent-green-subtlest: var(--ds-background-accent-green-subtlest);
+  --background-color-accent-green-subtler: var(--ds-background-accent-green-subtler);
+  --background-color-accent-green-bolder: var(--ds-background-accent-green-bolder);
+  --background-color-accent-green-bolder-hovered: var(--ds-background-accent-green-bolder-hovered);
+  --background-color-accent-purple-subtlest: var(--ds-background-accent-purple-subtlest);
+  --background-color-accent-purple-subtler: var(--ds-background-accent-purple-subtler);
+  --background-color-accent-gray-subtlest: var(--ds-background-accent-gray-subtlest);
   --background-color-disabled: var(--ds-background-disabled);
   --background-color-input: var(--ds-background-input);
   --background-color-input-hovered: var(--ds-background-input-hovered);
@@ -102,6 +112,7 @@
   --border-color-selected: var(--ds-border-selected);
   --border-color-brand: var(--ds-border-brand);
   --border-color-disabled: var(--ds-border-disabled);
+  --border-color-canvas: var(--ds-border-canvas);
   --border-color-inverse: var(--ds-border-inverse);
   --border-color-danger: var(--ds-border-danger);
   --border-color-warning: var(--ds-border-warning);

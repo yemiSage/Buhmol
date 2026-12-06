@@ -12,7 +12,7 @@ const groups: {
     title: 'Surfaces',
     note: 'Layers from the page up. Raised for cards, overlay for menus, modals and toasts.',
     kind: 'fill',
-    tokens: ['surface', 'surface-sunken', 'surface-raised', 'surface-overlay'],
+    tokens: ['surface', 'surface-sunken', 'surface-raised', 'surface-overlay', 'surface-canvas'],
   },
   {
     title: 'Backgrounds',
@@ -35,6 +35,11 @@ const groups: {
       'background-discovery',
       'background-discovery-bold',
       'background-disabled',
+      'background-accent-green-subtlest',
+      'background-accent-green-subtler',
+      'background-accent-green-bolder',
+      'background-accent-purple-subtlest',
+      'background-accent-gray-subtlest',
     ],
   },
   {

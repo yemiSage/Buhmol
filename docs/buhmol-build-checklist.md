@@ -100,8 +100,8 @@ This panel is how demos and QA reach every state without a real backend.
 
 ### Global
 
-- [ ] Header with navigation, plus Sign in and Book now calls to action
-- [ ] Footer with policy links, contact details and socials
+- [x] Header with navigation, plus Sign in and Book now calls to action
+- [ ] Footer with policy links, contact details and socials (links done; contact details and socials wait on Buhmol, `layouts/public/site.ts`)
 - [ ] SEO basics: titles, meta descriptions, Open Graph images, sitemap, robots.txt
 - [ ] Public pages load in under 3 seconds on a typical Nigerian 4G connection: optimised images, static where possible [8]
 - [ ] Responsive on mobile, tablet and desktop
@@ -109,11 +109,11 @@ This panel is how demos and QA reach every state without a real backend.
 
 ### Homepage (BC-01)
 
-- [ ] Explain the service in a clear headline
-- [ ] The three Lagos locations as cards with status (Active or Coming Soon)
-- [ ] "How booking works" in steps: pick a location, choose dates, upload your ad, pay, go live
-- [ ] Pricing teaser with a "from ₦X" figure, linking to locations
-- [ ] Main call to action into the booking flow
+- [x] Explain the service in a clear headline
+- [x] The three Lagos locations as cards with status (Active or Coming Soon)
+- [x] "How booking works" in steps: pick a location, choose dates, upload your ad, pay, go live
+- [x] Pricing teaser with a "from ₦X" figure, linking to locations
+- [x] Main call to action into the booking flow (goes to the locations section until location pages exist)
 
 ### Locations list
 

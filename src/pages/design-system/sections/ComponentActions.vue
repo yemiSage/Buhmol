@@ -6,7 +6,7 @@ import { BButton, BIconButton, BTooltip } from '@/components/ui'
 import DsSection from '../DsSection.vue'
 import DsSpecimen from '../DsSpecimen.vue'
 
-const appearances = ['primary', 'default', 'subtle', 'warning', 'danger'] as const
+const appearances = ['primary', 'bold', 'default', 'subtle', 'warning', 'danger'] as const
 const saving = ref(false)
 const filtered = ref(false)
 

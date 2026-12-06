@@ -73,6 +73,22 @@
   --palette-purple-800: #803fa5;
   --palette-purple-900: #48245d;
 
+  /*
+   * Public site accents (Buhmol extension, see DESIGN_TOKENS.md). Warm neutrals and muted greens
+   * for the marketing pages, so they read calm and editorial rather than like the product UI.
+   */
+  --palette-cream-100: #fbfaf6;
+  --palette-cream-200: #f5f3ec;
+  --palette-cream-300: #ebe8de;
+  --palette-cream-400: #dedacd;
+  --palette-sage-100: #e9efe4;
+  --palette-sage-200: #d6e3cc;
+  --palette-sage-700: #3d6b4f;
+  --palette-forest-900: #1d3a2c;
+  --palette-forest-1000: #152b20;
+  --palette-lavender-100: #eceaf7;
+  --palette-lavender-200: #dcd8f0;
+
   /* ---------------------------------------------------------------- Semantic: text */
   --ds-text: var(--palette-neutral-1000);
   --ds-text-subtle: var(--palette-neutral-800);
@@ -87,6 +103,7 @@
   --ds-text-success: var(--palette-lime-800);
   --ds-text-information: var(--palette-blue-800);
   --ds-text-discovery: var(--palette-purple-800);
+  --ds-text-accent-green: var(--palette-sage-700);
   --ds-link: var(--palette-blue-700);
   --ds-link-pressed: var(--palette-blue-800);
 
@@ -102,6 +119,7 @@
   --ds-icon-success: var(--palette-lime-600);
   --ds-icon-information: var(--palette-blue-600);
   --ds-icon-discovery: var(--palette-purple-600);
+  --ds-icon-accent-green: var(--palette-sage-700);
 
   /* ---------------------------------------------------------------- Semantic: background */
   --ds-background-neutral: var(--palette-neutral-200a);
@@ -148,6 +166,15 @@
   --ds-background-discovery-hovered: var(--palette-purple-200);
   --ds-background-discovery-bold: var(--palette-purple-700);
 
+  /* Accent panels on the public site (names follow Atlassian's color.background.accent.*) */
+  --ds-background-accent-green-subtlest: var(--palette-sage-100);
+  --ds-background-accent-green-subtler: var(--palette-sage-200);
+  --ds-background-accent-green-bolder: var(--palette-forest-900);
+  --ds-background-accent-green-bolder-hovered: var(--palette-forest-1000);
+  --ds-background-accent-purple-subtlest: var(--palette-lavender-100);
+  --ds-background-accent-purple-subtler: var(--palette-lavender-200);
+  --ds-background-accent-gray-subtlest: var(--palette-cream-300);
+
   --ds-background-disabled: var(--palette-neutral-200a);
   --ds-background-input: var(--palette-neutral-0);
   --ds-background-input-hovered: var(--palette-neutral-100);
@@ -172,6 +199,9 @@
   --ds-surface-hovered: var(--palette-neutral-200);
   --ds-surface-pressed: var(--palette-neutral-300);
   --ds-surface-sunken: var(--palette-neutral-100);
+  /* Public site page background: warm off-white */
+  --ds-surface-canvas: var(--palette-cream-200);
+  --ds-border-canvas: var(--palette-cream-400);
   --ds-surface-raised: var(--palette-neutral-0);
   --ds-surface-raised-hovered: var(--palette-neutral-200);
   --ds-surface-overlay: var(--palette-neutral-0);

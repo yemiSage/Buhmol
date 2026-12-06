@@ -26,6 +26,8 @@ export const icons = {
   show: { icon: 'Eye' },
   hide: { icon: 'EyeSlash' },
   signOut: { icon: 'Logout' },
+  play: { icon: 'Play' },
+  pause: { icon: 'Pause' },
 
   // Navigation
   chevronDown: { icon: 'ArrowDown2' },
@@ -64,6 +66,10 @@ export const icons = {
   lock: { icon: 'Lock' },
   email: { icon: 'Sms' },
   phone: { icon: 'Call' },
+  loop: { icon: 'RepeatCircle' },
+  document: { icon: 'DocumentText' },
+  question: { icon: 'MessageQuestion' },
+  quote: { icon: 'QuoteUp' },
 } as const satisfies Record<string, { icon: IconsaxName; rotate?: number }>
 
 export type IconName = keyof typeof icons

@@ -130,13 +130,14 @@ Add a Pinia store only for state that several unrelated screens read and write. 
 | `useListParams()`               | Search (debounced), filters, sort and page for tables. Resets to page 1 when the query changes                                                 |
 | `useForm(schema, initial)`      | Forms with zod. Errors show after blur or submit; server field errors map onto fields                                                          |
 | `useDelayedFlag(ref, 150)`      | Show loading UI only when a request is slow, so fast responses don't flash                                                                     |
+| `usePlannedRoute()`             | Links to pages later work adds. Until the route exists the link uses a fallback (a home page section), so it never lands on Not found          |
 
 Conventions: name them `useX`, keep them free of UI, return refs (not reactive objects) so callers can destructure.
 
 ## Routing
 
 - Routes are in `router/routes.ts`; each page loads as its own chunk.
-- Route `meta`: `title`, `layout` (`blank` today, `public`, `portal`, `admin` as phases add them), `requiresAuth`, `roles`.
+- Route `meta`: `title`, `layout` (`blank`, `public`; `portal` and `admin` as phases add them), `requiresAuth`, `roles`.
 - The guard waits for the session only on protected routes. Signed-out visitors go to `sign-in` (once it exists) with a `redirect` query; signed-in users without the role go to `/access-denied`.
 - After a deploy, a stale chunk fails to load. The router reloads the page once to pick up the new build.
 - `/design-system` exists only when `VITE_ENABLE_DEV_TOOLS=true`. The check is static, so production builds leave it out.

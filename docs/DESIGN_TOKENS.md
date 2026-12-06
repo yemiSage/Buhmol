@@ -21,53 +21,57 @@ Rules:
 
 ## Colour
 
-Light theme only for now. Values are Atlassian's light theme; the brand blue is a placeholder until Buhmol supplies brand colours.
+Light theme only for now. Values are Atlassian's light theme; the brand blue is a placeholder until Buhmol supplies brand colours. The public site adds a warm canvas and muted accent panels (cream, sage, lavender, forest green), a Buhmol extension named after Atlassian's `color.background.accent.*` tokens. Use them on public pages only; the portal and admin stay on neutral surfaces.
 
 ### Text and icons
 
-| Utility                                                                                                                 | Token                | Value             | Use                                                        |
-| ----------------------------------------------------------------------------------------------------------------------- | -------------------- | ----------------- | ---------------------------------------------------------- |
-| `text-default`                                                                                                          | `--ds-text`          | #292A2E           | Body text, headings                                        |
-| `text-subtle`                                                                                                           | `--ds-text-subtle`   | #505258           | Supporting text, inactive navigation                       |
-| `text-subtlest`                                                                                                         | `--ds-text-subtlest` | #6B6E76           | Hints, metadata, placeholders                              |
-| `text-disabled`                                                                                                         | `--ds-text-disabled` | neutral 400 alpha | Disabled controls only                                     |
-| `text-inverse`                                                                                                          | `--ds-text-inverse`  | #FFFFFF           | On bold backgrounds                                        |
-| `text-brand`, `text-selected`                                                                                           | `--ds-text-brand`    | #1868DB           | Brand emphasis, selected items                             |
-| `text-link`                                                                                                             | `--ds-link`          | #1868DB           | Links (use `.ds-link`)                                     |
-| `text-danger`, `-warning`, `-success`, `-information`, `-discovery`                                                     | `--ds-text-*`        | 800 shades        | Text on subtle status backgrounds                          |
-| `text-warning-inverse`                                                                                                  |                      | #292A2E           | Text on `bg-warning-bold` (yellow needs dark text)         |
-| `text-icon`, `text-icon-subtle`, `-subtlest`, `-brand`, `-danger`, `-warning`, `-success`, `-information`, `-discovery` | `--ds-icon-*`        |                   | Icons, which can be lighter than text at the same contrast |
+| Utility                                                                                                                 | Token                 | Value             | Use                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------- | --------------------- | ----------------- | ---------------------------------------------------------------------------- |
+| `text-default`                                                                                                          | `--ds-text`           | #292A2E           | Body text, headings                                                          |
+| `text-subtle`                                                                                                           | `--ds-text-subtle`    | #505258           | Supporting text, inactive navigation                                         |
+| `text-subtlest`                                                                                                         | `--ds-text-subtlest`  | #6B6E76           | Hints, metadata, placeholders                                                |
+| `text-disabled`                                                                                                         | `--ds-text-disabled`  | neutral 400 alpha | Disabled controls only                                                       |
+| `text-inverse`                                                                                                          | `--ds-text-inverse`   | #FFFFFF           | On bold backgrounds                                                          |
+| `text-brand`, `text-selected`                                                                                           | `--ds-text-brand`     | #1868DB           | Brand emphasis, selected items                                               |
+| `text-link`                                                                                                             | `--ds-link`           | #1868DB           | Links (use `.ds-link`)                                                       |
+| `text-accent-green`, `text-icon-accent-green`                                                                           | `--ds-*-accent-green` | #3D6B4F           | Public site labels and check icons on warm surfaces (5:1 on the green panel) |
+| `text-danger`, `-warning`, `-success`, `-information`, `-discovery`                                                     | `--ds-text-*`         | 800 shades        | Text on subtle status backgrounds                                            |
+| `text-warning-inverse`                                                                                                  |                       | #292A2E           | Text on `bg-warning-bold` (yellow needs dark text)                           |
+| `text-icon`, `text-icon-subtle`, `-subtlest`, `-brand`, `-danger`, `-warning`, `-success`, `-information`, `-discovery` | `--ds-icon-*`         |                   | Icons, which can be lighter than text at the same contrast                   |
 
 ### Backgrounds
 
-| Utility                                                                   | Use                                                    |
-| ------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `bg-neutral` (+ `-hovered`, `-pressed`)                                   | Quiet containers, tags, default badges                 |
-| `bg-neutral-subtle` (+ `-hovered`, `-pressed`)                            | Transparent at rest; hover for subtle buttons and rows |
-| `bg-neutral-bold`                                                         | Tooltips, strong neutral emphasis                      |
-| `bg-brand-bold` (+ `-hovered`, `-pressed`)                                | Primary buttons                                        |
-| `bg-brand-subtlest`, `bg-selected`                                        | Selected rows, current page, active filters            |
-| `bg-danger`, `bg-warning`, `bg-success`, `bg-information`, `bg-discovery` | Subtle status: lozenges, section messages              |
-| `bg-*-bold` for each status                                               | Bold status: danger buttons, bold lozenges             |
-| `bg-disabled`                                                             | Disabled controls                                      |
-| `bg-input` (+ `-hovered`)                                                 | Text fields, selects                                   |
-| `bg-blanket`                                                              | Behind modals                                          |
-| `bg-skeleton`, `bg-skeleton-subtle`                                       | Loading placeholders                                   |
+| Utility                                                                                        | Use                                                                                                |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `bg-neutral` (+ `-hovered`, `-pressed`)                                                        | Quiet containers, tags, default badges                                                             |
+| `bg-neutral-subtle` (+ `-hovered`, `-pressed`)                                                 | Transparent at rest; hover for subtle buttons and rows                                             |
+| `bg-neutral-bold`                                                                              | Tooltips, strong neutral emphasis                                                                  |
+| `bg-brand-bold` (+ `-hovered`, `-pressed`)                                                     | Primary buttons                                                                                    |
+| `bg-brand-subtlest`, `bg-selected`                                                             | Selected rows, current page, active filters                                                        |
+| `bg-danger`, `bg-warning`, `bg-success`, `bg-information`, `bg-discovery`                      | Subtle status: lozenges, section messages                                                          |
+| `bg-*-bold` for each status                                                                    | Bold status: danger buttons, bold lozenges                                                         |
+| `bg-disabled`                                                                                  | Disabled controls                                                                                  |
+| `bg-accent-green-subtlest`, `-subtler`, `bg-accent-purple-subtlest`, `bg-accent-gray-subtlest` | Public site only: soft feature panels on the warm canvas                                           |
+| `bg-accent-green-bolder` (+ `-hovered`)                                                        | Public site only: the one dark, emphasised panel or card in a section (testimonial, full takeover) |
+| `bg-input` (+ `-hovered`)                                                                      | Text fields, selects                                                                               |
+| `bg-blanket`                                                                                   | Behind modals                                                                                      |
+| `bg-skeleton`, `bg-skeleton-subtle`                                                            | Loading placeholders                                                                               |
 
 ### Surfaces and borders
 
-| Utility                                                               | Use                                     |
-| --------------------------------------------------------------------- | --------------------------------------- |
-| `bg-surface`                                                          | The page                                |
-| `bg-surface-sunken`                                                   | Wells and page backgrounds behind cards |
-| `bg-surface-raised` + `shadow-raised`                                 | Cards that can be clicked or moved      |
-| `bg-surface-overlay` + `shadow-overlay`                               | Menus, popovers, modals, toasts         |
-| `border-default`                                                      | Dividers and container edges            |
-| `border-bold`                                                         | Stronger dividers                       |
-| `border-input`                                                        | Form control borders (3:1 contrast)     |
-| `border-focused`                                                      | Focused inputs; the focus ring colour   |
-| `border-selected`, `border-brand`                                     | Selected items                          |
-| `border-danger`, `-warning`, `-success`, `-information`, `-discovery` | Status borders, invalid fields          |
+| Utility                                                               | Use                                                                |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `bg-surface`                                                          | The page                                                           |
+| `bg-surface-sunken`                                                   | Wells and page backgrounds behind cards                            |
+| `bg-canvas`, `border-canvas`                                          | Public site page background (warm off-white) and the borders on it |
+| `bg-surface-raised` + `shadow-raised`                                 | Cards that can be clicked or moved                                 |
+| `bg-surface-overlay` + `shadow-overlay`                               | Menus, popovers, modals, toasts                                    |
+| `border-default`                                                      | Dividers and container edges                                       |
+| `border-bold`                                                         | Stronger dividers                                                  |
+| `border-input`                                                        | Form control borders (3:1 contrast)                                |
+| `border-focused`                                                      | Focused inputs; the focus ring colour                              |
+| `border-selected`, `border-brand`                                     | Selected items                                                     |
+| `border-danger`, `-warning`, `-success`, `-information`, `-discovery` | Status borders, invalid fields                                     |
 
 ## Typography
 

@@ -29,7 +29,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     name: 'home',
     component: () => import('@/pages/HomePage.vue'),
-    meta: { title: 'Digital billboard advertising in Lagos' },
+    meta: { title: 'Digital billboard advertising in Lagos', layout: 'public' },
   },
   // Static check, so production builds leave the showcase out.
   ...(import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true'

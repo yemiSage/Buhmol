@@ -1,6 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Photo placeholder">
-  <rect width="1200" height="800" fill="#F0F1F2"/>
-  <rect x="300" y="250" width="600" height="220" rx="8" fill="#DDDEE1"/>
-  <rect x="585" y="470" width="30" height="180" fill="#DDDEE1"/>
-  <text x="600" y="372" font-family="Inter, Arial, sans-serif" font-size="28" fill="#6B6E76" text-anchor="middle">Location photo placeholder</text>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#DCE7EC"/>
+      <stop offset="1" stop-color="#F3EEE2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <g fill="#D3DADD">
+    <rect x="40" y="330" width="120" height="270"/><rect x="170" y="250" width="90" height="350"/>
+    <rect x="270" y="380" width="150" height="220"/><rect x="800" y="300" width="110" height="300"/>
+    <rect x="920" y="220" width="80" height="380"/><rect x="1010" y="350" width="150" height="250"/>
+  </g>
+  <rect x="0" y="600" width="1200" height="200" fill="#E6DFD0"/>
+  <rect x="530" y="430" width="34" height="170" fill="#C8C2B4"/>
+  <rect x="636" y="430" width="34" height="170" fill="#C8C2B4"/>
+  <rect x="330" y="200" width="540" height="240" rx="14" fill="#C8C2B4"/>
+  <rect x="348" y="218" width="504" height="204" rx="6" fill="#F7F5EF"/>
+  <text x="600" y="328" font-family="Inter, Arial, sans-serif" font-size="26" fill="#8C8F97" text-anchor="middle">Location photo placeholder</text>
 </svg>
