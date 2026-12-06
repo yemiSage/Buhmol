@@ -8,14 +8,15 @@ We're building the website and dashboards, not the backend. Until the backend de
 
 That means:
 
-- Components never import mock data directly. They call a typed API client (`lib/api`), and the mock layer answers those calls.
-- Every endpoint has a typed request and response. Together these form the **API contract** we hand to the backend developer.
+- Screens never import mock data directly. They call a typed service layer (`api` from `src/services`), and the mock backend answers those calls.
+- Every service method has typed inputs and outputs. Together with `docs/API.md` these form the **API contract** we hand to the backend developer.
 - The mock layer behaves like a real server: network delay, errors, pagination, auth, and status changes over time. That way the loading, empty and error states are built and tested now, not discovered later.
-- Moving to the real backend means changing the API base URL and turning the mock off, not touching components.
+- Moving to the real backend means setting `VITE_API_MODE=http` and the API base URL, not touching screens.
 
-**Recommended approach:** [MSW (Mock Service Worker)](https://mswjs.io) intercepts real `fetch` calls in the browser. Components hit real endpoint paths such as `GET /api/locations`. When the backend is ready, we switch MSW off and the same calls go to the server. For data fetching and caching, pair it with TanStack Query.
+**Approach (decided in Phase 0):** Vue 3 and TypeScript. Each service has two implementations behind one interface: an in-browser mock backend (default) and an HTTP client. Screens read data with small composables (`useQuery`, `useMutation`, `useListParams`, `useForm`), not a caching library. Details in `docs/ARCHITECTURE.md`.
 
 **Legend**
+
 - `[ ]` To do
 - **(TBC)** Waiting on input from Buhmol or the hardware supplier. Build it as configurable or use placeholder content, and don't hard-code it.
 - **(Mock)** Behaviour the mock layer has to simulate, which the real backend will own later.
@@ -25,51 +26,71 @@ That means:
 
 ## Phase 0: Foundations
 
+Status: built, awaiting review. Unticked items are deferred to the phase noted.
+
 ### Project setup
-- [ ] Next.js, TypeScript and Tailwind, with linting, formatting and strict type checking
-- [ ] Environments: local, preview, production (Vercel or similar)
-- [ ] Env config: `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_USE_MOCKS`
-- [ ] Error boundary and frontend error tracking
+
+- [x] Vue 3, TypeScript (strict), Vite, Tailwind CSS 4, with oxlint, ESLint, Prettier and Vitest
+- [x] Env config, validated at startup: `VITE_API_MODE`, `VITE_API_BASE_URL`, mock latency and error rate, dev tools flag
+- [x] Global error handler, chunk-load recovery after deploys, route guards for sign-in and roles
+- [ ] Hosting environments: local, preview, production (Phase 1, before the first preview link)
+- [ ] Frontend error tracking service (Phase 1; needs a choice of provider)
 
 ### Design system
-- [ ] Brand tokens: colour, type, spacing, radius, elevation
-- [ ] Mobile-first breakpoints (most customers book from a phone) [8]
-- [ ] Core components: button, input, select, date range picker, modal, drawer, toast, table, tabs, badge, file uploader, empty state, skeleton loader
-- [ ] Status badge for all 9 booking statuses, using the same names everywhere [4.1]
-- [ ] Naira formatting (₦) and date formatting helpers [4.3]
-- [ ] Accessibility baseline: keyboard focus, contrast, labels, alt text, reduced motion
+
+- [x] Tokens: colour, type, spacing, radius, elevation, z-index, motion (Atlassian foundations)
+- [x] Mobile-first breakpoints and containers [8]
+- [x] Core components: button, icon button, tooltip, text field, textarea, select, checkbox, radio group, switch, lozenge, badge, avatar, section message, spinner, skeleton, empty state, error state, modal (bottom sheet on phones), toast, tabs, pagination, table
+- [x] Status lozenge for all 9 booking statuses, same names everywhere [4.1]
+- [x] Naira and date formatting helpers [4.3]
+- [x] Accessibility baseline: focus ring, labels, contrast, reduced motion, skip link
+- [x] Iconsax icon registry and generator
+- [x] Living design system page at `/design-system` (development only)
+- [ ] Date range picker with availability (Phase 2, booking flow)
+- [ ] File uploader with progress (Phase 2, ad upload)
+- [ ] Drawer, dropdown menu (when first needed)
+- [ ] Buhmol brand colours, logo and imagery (TBC)
 
 ### API contract (handed to the backend developer)
-- [ ] TypeScript types for every entity: Location, Package, Price, Availability, Booking, BookingStatusEvent, Ad, ScreeningResult, Payment, Refund, User, Company, CompanyMember, Invite, RecoveryRequest, AuditEntry, Settings
-- [ ] Endpoint list with method, path, request, response and error shapes
-- [ ] Standard error format, for example `{ code, message, fieldErrors }`
-- [ ] Standard pagination and filter parameters
-- [ ] Auth approach agreed in principle (cookie session or bearer token) so the client can support either
-- [ ] `docs/api-contract.md` kept in sync with the types
 
-### API client layer
-- [ ] One typed client in `lib/api`, with one module per domain (locations, bookings, auth, admin, and so on)
-- [ ] TanStack Query hooks wrapping the client, with cache keys and invalidation
-- [ ] Central error handling: 401 redirects to sign in, 403 shows access denied, 5xx shows a retry option
-- [ ] File upload with progress, built against a presigned-URL style upload so it maps to real storage later
+- [x] TypeScript types for the core entities: User, Company, Location, SlotPackage, DurationPrice, Quote, DayAvailability, BlockedPeriod, Booking, BookingStatusEvent, Ad, ScreeningResult, Payment, Refund, PlatformSettings, AuditEntry
+- [x] Standard error format `{ error: { code, message, fieldErrors, requestId } }` and error codes
+- [x] Standard pagination, search, sort and filter parameters
+- [x] Auth approach proposed: `HttpOnly` cookie session (needs agreement)
+- [x] `docs/API.md` (implemented and planned endpoints) and `docs/DATABASE.md` (proposed schema)
+- [ ] Types for CompanyMember, Invite, RecoveryRequest (Phase 2)
+
+### Service layer
+
+- [x] One typed contract per domain in `src/services/contracts`: auth, locations, pricing, availability, bookings, settings
+- [x] Mock and HTTP implementations, chosen by `VITE_API_MODE`; mock left out of http builds
+- [x] Data composables: `useQuery`, `useMutation`, `useListParams`, `useForm`
+- [x] Central error type (`ApiError`) with user-facing messages and retryable codes
+- [ ] 401 on a protected screen sends people to sign in and back (Phase 2, with the sign-in page)
+- [ ] Upload with progress against a presigned-URL style endpoint (Phase 2)
 
 ### Mock backend
-- [ ] MSW handlers for every endpoint in the contract
-- [ ] Realistic seed data: three Lagos locations (Active and Coming Soon), packages, prices from the PRD, bookings in every status, individual and company customers, admins
-- [ ] In-memory state persisted to `localStorage`, so created bookings survive a refresh
-- [ ] Simulated network delay, configurable
-- [ ] **(Mock)** Availability calculation: free slots per day = capacity minus held, confirmed and blocked [4.2]
-- [ ] **(Mock)** Mock auth: sign in as Visitor, Customer, Company Owner, Manager or Member, Admin, or Super admin
-- [ ] **(Mock)** Role checks return 403, so permission UI is tested properly
-- [ ] Reset-mock-data action
 
-### Dev controls panel (development and preview only)
-- [ ] Switch the signed-in role
-- [ ] Force errors on the next request (500, timeout, validation error)
-- [ ] Payment outcome: success, failure, abandoned, slots taken during payment
-- [ ] Advance a booking's status: hold expires, screening result, start date reached, end date reached
-- [ ] Set the AI screening result: pass, blocking flag, low score, screening failed
-- [ ] Reset all data
+- [x] Handlers for every implemented endpoint, with permission checks and PRD rules
+- [x] Seed data: three placeholder Lagos locations (Active and Coming Soon), packages and PRD prices, about 40 bookings across statuses, individual and company customers, admins
+- [x] State persisted to `localStorage`, versioned
+- [x] Simulated network delay with jitter, configurable
+- [x] **(Mock)** Availability: free slots per day = capacity minus held, booked and blocked [4.2]
+- [x] **(Mock)** Auth for every role, including company owner, manager and member
+- [x] **(Mock)** Role checks return `FORBIDDEN`
+- [x] Reset-mock-data action
+- [x] Unit tests for pricing, list queries, availability, visibility and cancellation rules
+- [ ] Booking creation, holds, payment, ad upload and screening handlers (Phase 2)
+
+### Dev controls panel (development only)
+
+- [x] Switch the signed-in account
+- [x] Response time and random failure rate
+- [x] Force an error on the next request (500, network, timeout, 401, 403, 429)
+- [x] Reset all data
+- [ ] Payment outcome: success, failure, abandoned, slots taken during payment (Phase 2)
+- [ ] Advance a booking's status: hold expires, screening result, start date reached, end date reached (Phase 2)
+- [ ] Set the AI screening result: pass, blocking flag, low score, screening failed (Phase 2)
 
 This panel is how demos and QA reach every state without a real backend.
 
@@ -78,6 +99,7 @@ This panel is how demos and QA reach every state without a real backend.
 ## Phase 1: Public website
 
 ### Global
+
 - [ ] Header with navigation, plus Sign in and Book now calls to action
 - [ ] Footer with policy links, contact details and socials
 - [ ] SEO basics: titles, meta descriptions, Open Graph images, sitemap, robots.txt
@@ -86,6 +108,7 @@ This panel is how demos and QA reach every state without a real backend.
 - [ ] 404 and generic error pages
 
 ### Homepage (BC-01)
+
 - [ ] Explain the service in a clear headline
 - [ ] The three Lagos locations as cards with status (Active or Coming Soon)
 - [ ] "How booking works" in steps: pick a location, choose dates, upload your ad, pay, go live
@@ -93,11 +116,13 @@ This panel is how demos and QA reach every state without a real backend.
 - [ ] Main call to action into the booking flow
 
 ### Locations list
+
 - [ ] All locations with photo, area, screen size, orientation and status
 - [ ] Coming Soon locations are visible but can't be booked [BC-03]
 - [ ] States: loading skeleton, failed to load with a retry option
 
 ### Location detail (BC-02, BC-03)
+
 - [ ] Photo gallery
 - [ ] Address and embedded map
 - [ ] Screen size, orientation and operating hours
@@ -111,20 +136,24 @@ This panel is how demos and QA reach every state without a real backend.
 - [ ] States: loading, location not found, availability failed to load
 
 ### Advertising policy (BC-04)
+
 - [ ] List the ad categories Buhmol won't accept **(TBC)**
 - [ ] Explain that every ad is screened before it can play [5]
 
 ### Ad specifications (BC-05)
+
 - [ ] Accepted formats, resolution, orientation, maximum file size and duration **(TBC)**
 - [ ] Downloadable spec sheet or template (nice to have)
 
 ### Supporting pages (BC-06, Should)
+
 - [ ] FAQ: booking, payment, screening, cancellation, refunds
 - [ ] Terms and conditions **(TBC: cancellation and refund rules)**
 - [ ] Privacy policy, written to meet the Nigeria Data Protection Act 2023 [8]
 - [ ] Contact page with a validated form, posting to a mocked endpoint for now
 
 ### Done when
+
 - [ ] Visitors can see each location, its slots and prices without signing in, all read through the API client
 - [ ] Coming Soon locations cannot be booked
 - [ ] Policy and spec pages are published
@@ -134,6 +163,7 @@ This panel is how demos and QA reach every state without a real backend.
 ## Phase 2: Customer portal
 
 ### Authentication screens [3.2]
+
 - [ ] Register with name, email, phone and password, with inline validation
 - [ ] Choose an account type: Individual or Company
 - [ ] "Check your email" screen and email verification landing page (valid, expired, already verified)
@@ -145,10 +175,12 @@ This panel is how demos and QA reach every state without a real backend.
 - [ ] States: invalid credentials, unverified email, suspended account
 
 ### Profile [3.2]
+
 - [ ] Edit name, phone and contact details
 - [ ] Change password
 
 ### Company accounts [3.3]
+
 - [ ] Company details form: name, CAC number (optional), business email, phone, address
 - [ ] Team page: members, roles, pending invites
 - [ ] Invite by email, plus resend and revoke invite
@@ -163,6 +195,7 @@ This panel is how demos and QA reach every state without a real backend.
 - [ ] Account recovery request form, for when no Owner is left
 
 ### Booking flow [3.4]
+
 - [ ] Step 1: Choose a location (Active only)
 - [ ] Step 2: Choose a package and date range from the availability calendar, with unavailable dates disabled
 - [ ] Step 3: Price summary showing location, dates, slot details, unit price and total
@@ -179,6 +212,7 @@ This panel is how demos and QA reach every state without a real backend.
 - [ ] **(Mock)** Gateway simulation page standing in for Paystack or Flutterwave
 
 ### My Bookings [3.5]
+
 - [ ] List showing reference, location, dates, amount, payment status and booking status
 - [ ] Filter by status, plus pagination
 - [ ] Company view: all company bookings, with who created each one
@@ -190,6 +224,7 @@ This panel is how demos and QA reach every state without a real backend.
 - [ ] Download a receipt or invoice (a PDF URL from the API)
 
 ### Done when (against the mock backend)
+
 - [ ] A customer can register, book a slot, upload an ad, pay and receive a booking reference
 - [ ] Files that fail format, size or duration checks are refused with a clear message
 - [ ] A customer can track a booking through every status and see a rejection reason
@@ -202,12 +237,14 @@ This panel is how demos and QA reach every state without a real backend.
 ## Phase 3: Admin dashboard
 
 ### Access and shell
+
 - [ ] Admin sign in
 - [ ] Admin and Super admin roles: UI shows or hides by role and also handles a 403 from the API [2]
 - [ ] Sidebar navigation for all modules
 - [ ] Reason fields wherever the PRD requires one (cancellations, rejections, blocked dates)
 
 ### Overview [6]
+
 - [ ] Today's live bookings
 - [ ] Ads awaiting review
 - [ ] Upcoming starts in the next 7 days
@@ -215,21 +252,25 @@ This panel is how demos and QA reach every state without a real backend.
 - [ ] Occupancy per location
 
 ### Locations [6]
+
 - [ ] List, add and edit locations: name, address, map pin, photos, screen size, orientation, operating hours
 - [ ] Set status: Active, Coming Soon, Inactive
 - [ ] Changes show on the public site straight away (cache invalidation)
 
 ### Slots and capacity [6]
+
 - [ ] Define packages per location (duration per play, plays per day)
 - [ ] Set capacity
 - [ ] Block dates or slots (maintenance, reserved campaigns), with a reason
 
 ### Pricing [6]
+
 - [ ] Set prices per location, package and duration
 - [ ] Optional date-based pricing for peak periods
 - [ ] Tell the admin that changes apply to new bookings only
 
 ### Bookings [6]
+
 - [ ] Search and filter by location, status, date and customer
 - [ ] Booking detail: customer, ad, payment, status history, audit trail
 - [ ] Change dates, with an availability check
@@ -237,6 +278,7 @@ This panel is how demos and QA reach every state without a real backend.
 - [ ] Create a booking on behalf of a customer
 
 ### Review queue [5.3]
+
 - [ ] Queue ordered by start date, oldest submissions first within a day
 - [ ] Highlight bookings starting within 48 hours **(TBC: window)**
 - [ ] Review screen: ad preview (image and video player), AI score, flags (blocking or advisory), booking details, customer history
@@ -246,21 +288,25 @@ This panel is how demos and QA reach every state without a real backend.
 - [ ] Keyboard shortcuts for approve, reject and next (nice to have)
 
 ### Schedule [6]
+
 - [ ] Calendar per location of Scheduled and Live bookings
 - [ ] Export a location's schedule and approved ad files **(TBC: format with hardware supplier)**
 
 ### Customers [6]
+
 - [ ] List individual and company accounts
 - [ ] Detail: members, roles, booking history
 - [ ] Suspend and reactivate accounts
 - [ ] Recovery requests: review the evidence, assign a new Owner [3.3]
 
 ### Payments [6]
+
 - [ ] List payments and refunds with status, gateway reference, method and amount
 - [ ] Issue a refund
 - [ ] Export to CSV
 
 ### Reports [7.2]
+
 - [ ] Bookings by location, status and period
 - [ ] Revenue by location and period, including refunds
 - [ ] Occupancy: booked against total capacity, per location and day
@@ -268,6 +314,7 @@ This panel is how demos and QA reach every state without a real backend.
 - [ ] Date range filter and CSV export on every report
 
 ### Settings (super admin only) [6]
+
 - [ ] Approval mode: Automatic or Full manual [5.2]
 - [ ] AI score threshold **(TBC)**
 - [ ] Blocking flag list **(TBC)**
@@ -277,10 +324,12 @@ This panel is how demos and QA reach every state without a real backend.
 - [ ] Choose which admins receive alerts **(TBC)**
 
 ### Audit log [6]
+
 - [ ] Who changed what and when, for bookings, ads, prices and settings
 - [ ] Filter by entity, admin and date
 
 ### Done when (against the mock backend)
+
 - [ ] Admin changes to prices or availability appear in the customer booking flow
 - [ ] In automatic mode, eligible ads skip the queue. In full manual mode, every ad appears in the queue
 - [ ] Failed or incomplete screening results appear in the queue
@@ -295,45 +344,51 @@ This panel is how demos and QA reach every state without a real backend.
 The UI already expects these. They're listed so nothing is lost at handoff, and each one has to match the API contract.
 
 **Security and infrastructure** [8]
+
 - [ ] Password hashing, rate-limited sign-in, server-side role and company-role checks on every endpoint
 - [ ] Private ad file storage served by signed links
 - [ ] 99.5% uptime target, daily backups kept for at least 30 days
 - [ ] Customer data handled under the Nigeria Data Protection Act 2023
 
 **Booking and availability** [4]
+
 - [ ] Availability calculation and slot holds that expire automatically
 - [ ] Locking so two customers can never be confirmed into the same last slot
 - [ ] Capacity re-check on payment confirmation
 - [ ] Status transitions on a schedule: Expired, Scheduled to Live, Live to Completed
 
 **Payments** [4.3]
+
 - [ ] Paystack or Flutterwave integration **(TBC)**
 - [ ] Webhook verification as the only way a booking becomes paid, with idempotent handling
 - [ ] Refunds through the gateway
 - [ ] Receipt and invoice PDF generation
 
 **Screening** [5]
+
 - [ ] AI screening for images and video (frame sampling), with score and flags
 - [ ] Approval mode logic, with failures always going to manual review
 
 **Notifications** [7.1]
+
 - [ ] Every email in PRD section 9.1, for customers and admins
 - [ ] SMS or WhatsApp **(TBC, optional)**
 
 **Audit**
+
 - [ ] An audit log entry written for every admin change to a booking, ad, price or setting
 
 ---
 
 ## Open questions to resolve before the phase that needs them
 
-| Question | Blocks | Why it matters |
-|---|---|---|
-| What happens to a paid booking whose ad is rejected and never replaced before the start date? | Phase 2 | No status or refund path is defined |
-| How are custom date ranges priced (for example 10 days)? | Phase 0 (mock data) | Prices only exist for 1 day, 1 week, 1 month and 3 months |
-| How does an admin pay for a booking made on a customer's behalf, with no offline payment allowed? | Phase 3 | A pay link sent to the customer is the likely answer |
-| How is an approved ad being replaced shown, given that a booking can't be Scheduled and Awaiting review at once? | Phase 2 | Needs an ad-level status separate from the booking status |
-| Is an email about the hold expiring useful in a 15-minute window? | Phase 2 | An in-app countdown would do that job better |
-| Can Members see receipts? | Phase 2 | The PRD lists receipts for Managers only |
-| What file format does the hardware supplier need for the schedule export? | Phase 3 | Defines the export |
-| Session cookie or bearer token for auth? | Phase 0 | Shapes the API client and route protection |
+| Question                                                                                                         | Blocks              | Why it matters                                            |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------- |
+| What happens to a paid booking whose ad is rejected and never replaced before the start date?                    | Phase 2             | No status or refund path is defined                       |
+| How are custom date ranges priced (for example 10 days)?                                                         | Phase 0 (mock data) | Prices only exist for 1 day, 1 week, 1 month and 3 months |
+| How does an admin pay for a booking made on a customer's behalf, with no offline payment allowed?                | Phase 3             | A pay link sent to the customer is the likely answer      |
+| How is an approved ad being replaced shown, given that a booking can't be Scheduled and Awaiting review at once? | Phase 2             | Needs an ad-level status separate from the booking status |
+| Is an email about the hold expiring useful in a 15-minute window?                                                | Phase 2             | An in-app countdown would do that job better              |
+| Can Members see receipts?                                                                                        | Phase 2             | The PRD lists receipts for Managers only                  |
+| What file format does the hardware supplier need for the schedule export?                                        | Phase 3             | Defines the export                                        |
+| Session cookie or bearer token for auth?                                                                         | Phase 0             | Shapes the API client and route protection                |
