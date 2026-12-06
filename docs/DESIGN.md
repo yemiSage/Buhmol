@@ -65,7 +65,7 @@ Each needs product approval before Phase 1 (listed in the foundation report).
 ## Layout
 
 - Mobile first. Design the phone layout, then add columns.
-- Content width: `ds-container` (1296px) for apps and the public site, `ds-container-narrow` (864px) for reading and forms.
+- Content width: `ds-container` (1248px) for apps and the public site, `ds-container-narrow` (864px) for reading and forms.
 - Spacing on the 8px rhythm (with 2, 4, 6 and 12px for tight component internals).
 - Prefer whitespace and dividers over boxes. A card is for something that can be picked up or clicked as a unit, not for wrapping every section.
 

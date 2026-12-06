@@ -82,7 +82,7 @@ const showSkeletons = useDelayedFlag(toRef(() => firstLoad.value))
 </script>
 
 <template>
-  <section id="pricing" aria-labelledby="pricing-title" class="scroll-mt-20 pb-16 lg:pb-24">
+  <section id="pricing" aria-labelledby="pricing-title" class="scroll-mt-20 py-24">
     <div class="ds-container">
       <SectionHeading
         id="pricing-title"

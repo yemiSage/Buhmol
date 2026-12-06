@@ -36,7 +36,7 @@ function checkAvailability() {
 </script>
 
 <template>
-  <section aria-labelledby="cta-title" class="pb-16 lg:pb-24">
+  <section aria-labelledby="cta-title" class="py-24">
     <div class="ds-container">
       <div
         class="grid items-center gap-10 overflow-hidden rounded-2xl bg-accent-gray-subtlest p-6 sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-14"

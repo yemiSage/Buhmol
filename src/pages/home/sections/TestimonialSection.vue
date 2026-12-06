@@ -11,7 +11,7 @@ import { creatives } from '../scene/scene-data'
 </script>
 
 <template>
-  <section aria-label="What advertisers say" class="pb-16 lg:pb-24">
+  <section aria-label="What advertisers say" class="py-24">
     <div class="ds-container">
       <div class="grid gap-4 lg:grid-cols-5">
         <div class="aspect-4/3 overflow-hidden rounded-2xl lg:col-span-2 lg:aspect-auto">

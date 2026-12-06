@@ -10,8 +10,8 @@ import { PLATES, type Point } from './plates'
 import type { BillboardCopy } from './screen-content'
 
 /**
- * The hero film: photographs of a Lagos street with a billboard, and the live Buhmol page playing
- * on its screen in perspective. The camera pushes in and cuts between angles like a product reel.
+ * The hero film: a Lagos street photograph with the live Buhmol page playing on its billboard
+ * in perspective. The camera pushes in once, then holds its final frame.
  *
  * The first photo is the poster: it paints straight away with the screen blank. The WebGL part
  * (just the page on the screen) loads once the page is idle. It only animates while on screen and
@@ -38,6 +38,7 @@ const letterboxed = ref(false)
 const reducedMotion =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const playing = ref(!reducedMotion)
+const completed = ref(false)
 
 /** The frame shown when not animating: the page fully built, on the first angle. */
 const STILL_AT = 4.2
@@ -110,6 +111,10 @@ async function boot() {
     engine = createHeroEngine(canvas.value, props.copy, PLATES, {
       onFrame: applyFrame,
       onFirstFrame: () => (ready.value = true),
+      onComplete: () => {
+        completed.value = true
+        playing.value = false
+      },
     })
     // Dev only: lets visual checks seek the film (window.__heroFilm.renderAt(seconds)).
     if (import.meta.env.DEV) Object.assign(window, { __heroFilm: engine })
@@ -208,7 +213,7 @@ onBeforeUnmount(() => {
     <div class="lens pointer-events-none absolute inset-0" aria-hidden="true" />
 
     <button
-      v-if="ready"
+      v-if="ready && !completed"
       type="button"
       class="absolute right-3 bottom-3 z-10 flex size-9 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-5 sm:bottom-5"
       :aria-label="playing ? 'Pause the animation' : 'Play the animation'"

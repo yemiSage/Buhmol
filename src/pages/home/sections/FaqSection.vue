@@ -43,7 +43,7 @@ const questions = [
 </script>
 
 <template>
-  <section id="faq" aria-labelledby="faq-title" class="scroll-mt-20 pb-16 lg:pb-24">
+  <section id="faq" aria-labelledby="faq-title" class="scroll-mt-20 py-24">
     <div class="ds-container grid gap-10 lg:grid-cols-5 lg:gap-16">
       <div class="lg:col-span-2">
         <p class="flex items-center gap-2 text-body-sm font-semibold text-accent-green">

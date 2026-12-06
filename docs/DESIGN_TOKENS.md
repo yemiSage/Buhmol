@@ -152,7 +152,7 @@ Layers (`z-(--z-*)`): `nav` 200, `inline-dialog` 300, `popup` 400, `blanket` 500
 | `xl:`  | 1440px    | Desktops               |
 | `2xl:` | 1768px    | Wide screens           |
 
-`.ds-container` is 1296px wide with responsive side padding; `.ds-container-narrow` is 864px. Tailwind `max-w-wide` and `max-w-narrow` match them.
+`.ds-container` is 1248px wide with responsive side padding; `.ds-container-narrow` is 864px. Tailwind `max-w-wide` and `max-w-narrow` match them.
 
 ## Motion
 

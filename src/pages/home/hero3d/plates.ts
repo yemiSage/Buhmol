@@ -1,4 +1,3 @@
-import angle from '@/assets/hero/lagos-street-angle.webp'
 import front from '@/assets/hero/lagos-street-front.webp'
 
 /**
@@ -26,7 +25,7 @@ export interface Plate {
   /** Camera move over the shot: zoom from and to (1 = framed), and a sideways drift in px. */
   zoom: [number, number]
   drift: number
-  /** Seconds on screen before the cut. */
+  /** Seconds before the animation holds its final frame. */
   duration: number
 }
 
@@ -44,21 +43,6 @@ export const PLATES: Plate[] = [
     aspect: 648 / 162,
     zoom: [1.22, 1.34],
     drift: -30,
-    duration: 6.5,
-  },
-  {
-    src: angle,
-    width: 1536,
-    height: 864,
-    screen: [
-      [579, 87],
-      [1304.5, 318.5],
-      [1304.5, 472],
-      [577, 347],
-    ],
-    aspect: 3.4,
-    zoom: [1.1, 1.22],
-    drift: 24,
     duration: 6.5,
   },
 ]

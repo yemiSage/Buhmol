@@ -225,7 +225,7 @@
   --breakpoint-2xl: 110.5rem;
 
   --container-narrow: 54rem;
-  --container-wide: 81rem;
+  --container-wide: 78rem;
 
   /* ---------------------------------------------------------------- Motion */
   --ease-out-practical: var(--ds-easing-out-practical);

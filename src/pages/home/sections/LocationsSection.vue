@@ -23,7 +23,7 @@ const showSkeletons = useDelayedFlag(toRef(() => loading.value))
 </script>
 
 <template>
-  <section id="locations" aria-labelledby="locations-title" class="scroll-mt-20 pb-16 lg:pb-24">
+  <section id="locations" aria-labelledby="locations-title" class="scroll-mt-20 py-24">
     <div class="ds-container">
       <SectionHeading id="locations-title" eyebrow="Locations" title="Where your ad can play">
         Each screen runs 24 hours a day on a busy Lagos road. Active screens can be booked now.

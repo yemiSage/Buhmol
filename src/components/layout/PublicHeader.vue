@@ -82,7 +82,7 @@ watch(
     >
       <RouterLink
         to="/"
-        class="rounded-full pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+        class="rounded-full pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current md:pr-8"
         aria-label="Buhmol Media, home"
       >
         <BrandLogo inherit />

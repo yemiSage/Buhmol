@@ -207,8 +207,7 @@
   --ds-surface-hovered: var(--palette-neutral-200);
   --ds-surface-pressed: var(--palette-neutral-300);
   --ds-surface-sunken: var(--palette-neutral-100);
-  /* Public site page background: warm off-white */
-  --ds-surface-canvas: var(--palette-cream-200);
+  --ds-surface-canvas: var(--palette-neutral-0);
   --ds-border-canvas: var(--palette-cream-400);
   --ds-surface-raised: var(--palette-neutral-0);
   --ds-surface-raised-hovered: var(--palette-neutral-200);

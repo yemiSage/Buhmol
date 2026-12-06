@@ -23,7 +23,7 @@ const features: { icon: IconName; title: string; body: string }[] = [
 </script>
 
 <template>
-  <section aria-labelledby="features-title" class="pb-16 lg:pb-24">
+  <section aria-labelledby="features-title" class="py-24">
     <div class="ds-container">
       <SectionHeading
         id="features-title"

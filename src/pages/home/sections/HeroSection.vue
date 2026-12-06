@@ -16,6 +16,10 @@ import type { BillboardCopy } from '../hero3d/screen-content'
  */
 const planned = usePlannedRoute()
 const bookRoute = planned('/locations', homeSection('#locations'))
+const heroText = {
+  heading: 'Billboard time in Lagos,\nbooked in minutes',
+  description: `Pick a screen, choose your dates, upload your ad and pay online. Your ${LOOP.slotSeconds}-second spot plays ${LOOP.loopsPerDay} times a day.`,
+}
 
 const copy: BillboardCopy = {
   eyebrow: 'Book screen time online',
@@ -34,7 +38,7 @@ const copy: BillboardCopy = {
 <template>
   <section
     aria-labelledby="hero-title"
-    class="relative h-svh min-h-150 overflow-hidden bg-[#1c140e]"
+    class="relative h-svh min-h-150 overflow-hidden bg-[#1c140e] py-24"
   >
     <div class="absolute inset-0">
       <BillboardFilm
@@ -44,22 +48,20 @@ const copy: BillboardCopy = {
       />
     </div>
 
-    <!-- Darkens the top for the header and the bottom for the text, and leaves the billboard lit. -->
+    <!-- Light edge gradients support the white text while keeping the street scene visible. -->
     <div class="hero-overlay pointer-events-none absolute inset-0" aria-hidden="true" />
 
     <div
-      class="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col items-center px-5 pb-14 text-center sm:pb-20"
+      class="ds-container pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col items-center pb-24 text-center"
     >
       <h1
         id="hero-title"
-        class="text-[clamp(2.5rem,5.6vw,5.25rem)] leading-[0.98] font-normal tracking-[-0.045em] text-balance text-white"
+        class="max-w-full text-[clamp(2.5rem,5.6vw,5.25rem)] leading-[0.98] font-normal tracking-[-0.045em] whitespace-pre-line text-balance wrap-anywhere text-white"
       >
-        Billboard time in Lagos,<br class="hidden sm:block" />
-        booked in minutes
+        {{ heroText.heading }}
       </h1>
       <p class="mt-5 max-w-[46ch] text-body-lg text-pretty text-white/75">
-        Pick a screen, choose your dates, upload your ad and pay online. Your
-        {{ LOOP.slotSeconds }}-second spot plays {{ LOOP.loopsPerDay }} times a day.
+        {{ heroText.description }}
       </p>
       <div class="pointer-events-auto mt-8 flex flex-wrap items-center justify-center gap-3">
         <RouterLink :to="bookRoute" class="hero-cta bg-white text-[#16110d] hover:bg-white/90">
@@ -80,9 +82,8 @@ const copy: BillboardCopy = {
 <style scoped>
 .hero-overlay {
   background:
-    linear-gradient(180deg, rgb(14 9 5 / 0.5), transparent 22%),
-    linear-gradient(0deg, rgb(14 9 5 / 0.92), rgb(14 9 5 / 0.6) 30%, transparent 58%),
-    rgb(14 9 5 / 0.12);
+    linear-gradient(180deg, rgb(14 9 5 / 0.25), transparent 20%),
+    linear-gradient(0deg, rgb(14 9 5 / 0.6), rgb(14 9 5 / 0.3) 30%, transparent 55%);
 }
 .hero-cta {
   display: inline-flex;

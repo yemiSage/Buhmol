@@ -8,7 +8,7 @@ import SectionHeading from '../parts/SectionHeading.vue'
 </script>
 
 <template>
-  <section aria-labelledby="why-title" class="pb-16 lg:pb-24">
+  <section aria-labelledby="why-title" class="py-24">
     <div class="ds-container">
       <SectionHeading
         id="why-title"

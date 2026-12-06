@@ -8,8 +8,7 @@ import { createScreenContent, type BillboardCopy } from './screen-content'
  * camera moves are CSS (see camera.ts); this draws the screen content and tells the component which
  * shot is on and how far into it.
  *
- * Each shot cuts in on a blank screen, the page builds itself while the camera glides, then it cuts
- * to the next angle and builds again, like a product reel.
+ * The page builds while the camera glides. Playback stops at the end and holds the final frame.
  */
 
 export interface FilmFrame {
@@ -21,7 +20,7 @@ export interface FilmFrame {
 export interface HeroEngine {
   start(): void
   stop(): void
-  /** Draws one frame `seconds` into the loop and stays there (reduced motion, paused). */
+  /** Draws one frame, clamped to the film duration (reduced motion, paused). */
   renderAt(seconds: number): void
   dispose(): void
 }
@@ -30,7 +29,11 @@ export function createHeroEngine(
   canvas: HTMLCanvasElement,
   copy: BillboardCopy,
   plates: Plate[],
-  options: { onFrame: (frame: FilmFrame) => void; onFirstFrame?: () => void },
+  options: {
+    onFrame: (frame: FilmFrame) => void
+    onFirstFrame?: () => void
+    onComplete?: () => void
+  },
 ): HeroEngine {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false })
   renderer.setPixelRatio(1)
@@ -39,7 +42,7 @@ export function createHeroEngine(
   // Enough pixels for the screen at its largest on a 2× display, fewer on phones.
   const resolution = window.innerWidth < 700 ? 1100 : 1600
   const contents = new Map<number, ReturnType<typeof createScreenContent>>()
-  const loop = plates.reduce((sum, p) => sum + p.duration, 0)
+  const duration = plates.reduce((sum, p) => sum + p.duration, 0)
 
   let currentShot = -1
   let running = false
@@ -58,7 +61,7 @@ export function createHeroEngine(
   }
 
   function draw(seconds: number) {
-    let t = ((seconds % loop) + loop) % loop
+    let t = Math.min(duration, Math.max(0, seconds))
     let shot = 0
     while (shot < plates.length - 1 && t >= plates[shot]!.duration) {
       t -= plates[shot]!.duration
@@ -84,12 +87,17 @@ export function createHeroEngine(
     elapsed += Math.min(0.1, (now - last) / 1000)
     last = now
     draw(elapsed)
+    if (elapsed >= duration) {
+      running = false
+      options.onComplete?.()
+      return
+    }
     frame = requestAnimationFrame(tick)
   }
 
   return {
     start() {
-      if (running) return
+      if (running || elapsed >= duration) return
       running = true
       last = performance.now()
       frame = requestAnimationFrame(tick)

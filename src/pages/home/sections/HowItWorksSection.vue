@@ -9,7 +9,7 @@ const planned = usePlannedRoute()
 </script>
 
 <template>
-  <section id="how-it-works" aria-labelledby="how-title" class="scroll-mt-20 pb-16 lg:pb-24">
+  <section id="how-it-works" aria-labelledby="how-title" class="scroll-mt-20 py-24">
     <div class="ds-container">
       <div
         class="grid items-center gap-12 rounded-2xl bg-accent-purple-subtlest px-6 py-10 sm:px-10 lg:grid-cols-2 lg:gap-16 lg:p-16"

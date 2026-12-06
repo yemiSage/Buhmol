@@ -70,7 +70,7 @@
     color: var(--ds-link-pressed);
   }
 
-  /* Page containers that follow the Atlassian fixed grid: 16px margins, 32px from 1024px. */
+  /* 16px gutters, 32px from 1024px. The 1248px outer cap gives 128px margins at 1440px. */
   .ds-container,
   .ds-container-narrow {
     width: 100%;
