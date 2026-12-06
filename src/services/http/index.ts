@@ -1,0 +1,47 @@
+import type { Paginated } from '@/types/api'
+import type {
+  Booking,
+  DayAvailability,
+  Location,
+  LocationPricing,
+  PlatformSettings,
+  Quote,
+} from '@/types/domain'
+
+import type { Services, Session } from '../contracts'
+import { http, listQuery } from './client'
+
+/**
+ * HTTP implementations of the service contracts, one line per endpoint in docs/API.md.
+ * Not used until VITE_API_MODE=http. When the backend lands, check each path here against it.
+ */
+export const httpServices: Services = {
+  auth: {
+    getSession: () => http.get<Session | null>('/auth/session'),
+    signIn: (input) => http.post<Session>('/auth/sign-in', input),
+    signOut: () => http.post<void>('/auth/sign-out'),
+  },
+  locations: {
+    list: (params) => http.get<Paginated<Location>>('/locations', { query: listQuery(params) }),
+    getBySlug: (slug) => http.get<Location>(`/locations/${encodeURIComponent(slug)}`),
+    create: (input) => http.post<Location>('/admin/locations', input),
+    update: (id, input) => http.patch<Location>(`/admin/locations/${id}`, input),
+  },
+  pricing: {
+    getForLocation: (locationId) => http.get<LocationPricing>(`/locations/${locationId}/pricing`),
+    quote: (request) => http.post<Quote>('/quotes', request),
+  },
+  availability: {
+    getRange: (locationId, from, to) =>
+      http.get<DayAvailability[]>(`/locations/${locationId}/availability`, { query: { from, to } }),
+  },
+  bookings: {
+    list: (params) => http.get<Paginated<Booking>>('/bookings', { query: listQuery(params) }),
+    get: (id) => http.get<Booking>(`/bookings/${id}`),
+    cancel: (id, reason) => http.post<Booking>(`/bookings/${id}/cancel`, { reason }),
+  },
+  settings: {
+    get: () => http.get<PlatformSettings>('/admin/settings'),
+    update: (patch) => http.patch<PlatformSettings>('/admin/settings', patch),
+  },
+}

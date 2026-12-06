@@ -1,0 +1,117 @@
+@layer base {
+  html {
+    color: var(--ds-text);
+    background-color: var(--ds-surface);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    min-height: 100dvh;
+  }
+
+  /* Borders default to the neutral border token, not currentColor. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--ds-border);
+  }
+
+  /*
+   * One focus indicator for the whole product: 2px, focused blue, 2px offset.
+   * Only shown for keyboard focus (:focus-visible), never on mouse click.
+   */
+  :focus-visible {
+    outline: 2px solid var(--ds-border-focused);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--ds-background-selected-hovered);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  /* Numbers in tables, prices and timers line up. */
+  .tabular-nums,
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  /* Inline text link. Use BLink or RouterLink with this class. */
+  .ds-link {
+    color: var(--ds-link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    border-radius: var(--radius-xs);
+    transition: color var(--ds-duration-short) var(--ds-easing-out-practical);
+  }
+  .ds-link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .ds-link:active {
+    color: var(--ds-link-pressed);
+  }
+
+  /* Page containers that follow the Atlassian fixed grid: 16px margins, 32px from 1024px. */
+  .ds-container,
+  .ds-container-narrow {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  .ds-container {
+    max-width: var(--container-wide);
+  }
+  .ds-container-narrow {
+    max-width: var(--container-narrow);
+  }
+  @media (min-width: 64rem) {
+    .ds-container,
+    .ds-container-narrow {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Visually hidden, still read by screen readers. */
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}
+
+/* Respect reduced motion everywhere: keep state changes, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

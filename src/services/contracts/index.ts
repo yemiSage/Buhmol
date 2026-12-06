@@ -1,0 +1,124 @@
+/**
+ * Service contracts: what the frontend needs from the backend, per domain.
+ *
+ * Screens and composables depend on these interfaces only. Two implementations exist:
+ *   - services/mock: an in-browser backend with seeded data (the default today)
+ *   - services/http: thin adapters over the REST API in docs/API.md
+ *
+ * Swapping backends never touches a component. Every method rejects with ApiError on failure.
+ * Domains not listed yet (ads, payments, companies, reports, audit) are added in the phase that needs
+ * them, and are already specified in docs/API.md.
+ */
+import type { ListParams, Paginated } from '@/types/api'
+import type {
+  Booking,
+  BookingStatus,
+  DayAvailability,
+  Id,
+  IsoDate,
+  Location,
+  LocationPricing,
+  LocationStatus,
+  PackageCode,
+  PlatformSettings,
+  Quote,
+  User,
+} from '@/types/domain'
+
+import type { LocationInput, SignInInput } from './schemas'
+
+export type { LocationInput, SignInInput } from './schemas'
+
+// ------------------------------------------------------------------------------------ Auth
+
+export interface Session {
+  user: User
+  expiresAt: string
+}
+
+export interface AuthService {
+  /** The signed-in user, or null for a visitor. Never throws UNAUTHENTICATED. */
+  getSession(): Promise<Session | null>
+  signIn(input: SignInInput): Promise<Session>
+  signOut(): Promise<void>
+}
+
+// ------------------------------------------------------------------------------------ Locations
+
+export interface LocationFilters {
+  status?: LocationStatus[]
+}
+export type LocationSortField = 'name' | 'area' | 'status' | 'createdAt'
+export type LocationListParams = ListParams<LocationFilters, LocationSortField>
+
+export interface LocationsService {
+  /** Visitors and customers see Active and Coming Soon only. Admins also see Inactive. */
+  list(params?: LocationListParams): Promise<Paginated<Location>>
+  getBySlug(slug: string): Promise<Location>
+  /** Admin only. */
+  create(input: LocationInput): Promise<Location>
+  /** Admin only. */
+  update(id: Id, input: Partial<LocationInput>): Promise<Location>
+}
+
+// ------------------------------------------------------------------------------------ Pricing and availability
+
+export interface QuoteRequest {
+  locationId: Id
+  packageCode: PackageCode
+  startDate: IsoDate
+  endDate: IsoDate
+}
+
+export interface PricingService {
+  getForLocation(locationId: Id): Promise<LocationPricing>
+  /** Server-calculated price summary. Never compute totals in the browser. */
+  quote(request: QuoteRequest): Promise<Quote>
+}
+
+export interface AvailabilityService {
+  /** One entry per day from `from` to `to`, inclusive. Max 120 days per request. */
+  getRange(locationId: Id, from: IsoDate, to: IsoDate): Promise<DayAvailability[]>
+}
+
+// ------------------------------------------------------------------------------------ Bookings
+
+export interface BookingFilters {
+  status?: BookingStatus[]
+  locationId?: Id
+  /** Bookings that overlap this date range. */
+  from?: IsoDate
+  to?: IsoDate
+}
+export type BookingSortField = 'createdAt' | 'startDate' | 'total' | 'status' | 'reference'
+export type BookingListParams = ListParams<BookingFilters, BookingSortField>
+
+export interface BookingsService {
+  /** Customers get their own (or their company's). Admins get all. */
+  list(params?: BookingListParams): Promise<Paginated<Booking>>
+  get(id: Id): Promise<Booking>
+  /** Applies the cancellation rules (PRD 6.4). Admins must give a reason. */
+  cancel(id: Id, reason: string): Promise<Booking>
+}
+
+// ------------------------------------------------------------------------------------ Settings
+
+export interface SettingsService {
+  /** Admin and super admin. */
+  get(): Promise<PlatformSettings>
+  /** Super admin only. */
+  update(
+    patch: Partial<Omit<PlatformSettings, 'updatedAt' | 'updatedBy'>>,
+  ): Promise<PlatformSettings>
+}
+
+// ------------------------------------------------------------------------------------ All services
+
+export interface Services {
+  auth: AuthService
+  locations: LocationsService
+  pricing: PricingService
+  availability: AvailabilityService
+  bookings: BookingsService
+  settings: SettingsService
+}

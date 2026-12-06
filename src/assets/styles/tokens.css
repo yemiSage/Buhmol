@@ -1,0 +1,218 @@
+/*
+ * Buhmol design tokens: the single source of truth for colour, type, space, shape, elevation and motion.
+ *
+ * Two layers:
+ *   1. Primitives (--palette-*): raw values. Never use them in components.
+ *   2. Semantic tokens (--ds-*): what components use. They describe intent, not colour.
+ *
+ * Values follow the Atlassian Design System (light theme, @atlaskit/tokens 20.x), except where
+ * DESIGN_TOKENS.md says otherwise. Tailwind utilities are mapped from these in theme.css.
+ */
+
+:root {
+  /* ---------------------------------------------------------------- Primitives: palette */
+  --palette-neutral-0: #ffffff;
+  --palette-neutral-100: #f8f8f8;
+  --palette-neutral-200: #f0f1f2;
+  --palette-neutral-300: #dddee1;
+  --palette-neutral-400: #b7b9be;
+  --palette-neutral-500: #8c8f97;
+  --palette-neutral-600: #7d818a;
+  --palette-neutral-700: #6b6e76;
+  --palette-neutral-800: #505258;
+  --palette-neutral-900: #3b3d42;
+  --palette-neutral-1000: #292a2e;
+  --palette-neutral-1100: #1e1f21;
+  --palette-neutral-100a: #17171708;
+  --palette-neutral-200a: #0515240f;
+  --palette-neutral-300a: #0b120e24;
+  --palette-neutral-400a: #080f214a;
+  --palette-neutral-500a: #050c1f75;
+
+  --palette-blue-100: #e9f2fe;
+  --palette-blue-200: #cfe1fd;
+  --palette-blue-300: #8fb8f6;
+  --palette-blue-400: #669df1;
+  --palette-blue-500: #4688ec;
+  --palette-blue-600: #357de8;
+  --palette-blue-700: #1868db;
+  --palette-blue-800: #1558bc;
+  --palette-blue-900: #123263;
+  --palette-blue-1000: #1c2b42;
+
+  --palette-red-100: #ffeceb;
+  --palette-red-200: #ffd5d2;
+  --palette-red-300: #fd9891;
+  --palette-red-600: #e2483d;
+  --palette-red-700: #c9372c;
+  --palette-red-800: #ae2e24;
+  --palette-red-900: #5d1f1a;
+
+  --palette-orange-100: #fff5db;
+  --palette-orange-200: #fce4a6;
+  --palette-orange-300: #fbc828;
+  --palette-orange-400: #fca700;
+  --palette-orange-500: #f68909;
+  --palette-orange-600: #e06c00;
+  --palette-orange-800: #9e4c00;
+  --palette-orange-900: #693200;
+
+  --palette-lime-100: #efffd6;
+  --palette-lime-200: #d3f1a7;
+  --palette-lime-300: #b3df72;
+  --palette-lime-600: #6a9a23;
+  --palette-lime-700: #5b7f24;
+  --palette-lime-800: #4c6b1f;
+  --palette-lime-900: #37471f;
+
+  --palette-purple-100: #f8eefe;
+  --palette-purple-200: #eed7fc;
+  --palette-purple-300: #d8a0f7;
+  --palette-purple-600: #af59e1;
+  --palette-purple-700: #964ac0;
+  --palette-purple-800: #803fa5;
+  --palette-purple-900: #48245d;
+
+  /* ---------------------------------------------------------------- Semantic: text */
+  --ds-text: var(--palette-neutral-1000);
+  --ds-text-subtle: var(--palette-neutral-800);
+  --ds-text-subtlest: var(--palette-neutral-700);
+  --ds-text-disabled: var(--palette-neutral-400a);
+  --ds-text-inverse: var(--palette-neutral-0);
+  --ds-text-brand: var(--palette-blue-700);
+  --ds-text-selected: var(--palette-blue-700);
+  --ds-text-danger: var(--palette-red-800);
+  --ds-text-warning: var(--palette-orange-800);
+  --ds-text-warning-inverse: var(--palette-neutral-1000);
+  --ds-text-success: var(--palette-lime-800);
+  --ds-text-information: var(--palette-blue-800);
+  --ds-text-discovery: var(--palette-purple-800);
+  --ds-link: var(--palette-blue-700);
+  --ds-link-pressed: var(--palette-blue-800);
+
+  /* ---------------------------------------------------------------- Semantic: icon */
+  --ds-icon: var(--palette-neutral-1000);
+  --ds-icon-subtle: var(--palette-neutral-800);
+  --ds-icon-subtlest: var(--palette-neutral-700);
+  --ds-icon-disabled: var(--palette-neutral-400a);
+  --ds-icon-inverse: var(--palette-neutral-0);
+  --ds-icon-brand: var(--palette-blue-700);
+  --ds-icon-danger: var(--palette-red-700);
+  --ds-icon-warning: var(--palette-orange-600);
+  --ds-icon-success: var(--palette-lime-600);
+  --ds-icon-information: var(--palette-blue-600);
+  --ds-icon-discovery: var(--palette-purple-600);
+
+  /* ---------------------------------------------------------------- Semantic: background */
+  --ds-background-neutral: var(--palette-neutral-200a);
+  --ds-background-neutral-hovered: var(--palette-neutral-300a);
+  --ds-background-neutral-pressed: var(--palette-neutral-400a);
+  --ds-background-neutral-subtle: transparent;
+  --ds-background-neutral-subtle-hovered: var(--palette-neutral-200a);
+  --ds-background-neutral-subtle-pressed: var(--palette-neutral-300a);
+  --ds-background-neutral-bold: var(--palette-neutral-1000);
+  --ds-background-neutral-bold-hovered: var(--palette-neutral-900);
+  --ds-background-neutral-bold-pressed: var(--palette-neutral-800);
+
+  --ds-background-brand-subtlest: var(--palette-blue-100);
+  --ds-background-brand-subtlest-hovered: var(--palette-blue-200);
+  --ds-background-brand-bold: var(--palette-blue-700);
+  --ds-background-brand-bold-hovered: var(--palette-blue-800);
+  --ds-background-brand-bold-pressed: #144794;
+
+  --ds-background-selected: var(--palette-blue-100);
+  --ds-background-selected-hovered: var(--palette-blue-200);
+
+  --ds-background-danger: var(--palette-red-100);
+  --ds-background-danger-hovered: var(--palette-red-200);
+  --ds-background-danger-bold: var(--palette-red-700);
+  --ds-background-danger-bold-hovered: var(--palette-red-800);
+  --ds-background-danger-bold-pressed: #872821;
+
+  --ds-background-warning: var(--palette-orange-100);
+  --ds-background-warning-hovered: var(--palette-orange-200);
+  --ds-background-warning-bold: var(--palette-orange-300);
+  --ds-background-warning-bold-hovered: var(--palette-orange-400);
+  --ds-background-warning-bold-pressed: var(--palette-orange-500);
+
+  --ds-background-success: var(--palette-lime-100);
+  --ds-background-success-hovered: var(--palette-lime-200);
+  --ds-background-success-bold: var(--palette-lime-700);
+  --ds-background-success-bold-hovered: var(--palette-lime-800);
+
+  --ds-background-information: var(--palette-blue-100);
+  --ds-background-information-hovered: var(--palette-blue-200);
+  --ds-background-information-bold: var(--palette-blue-700);
+
+  --ds-background-discovery: var(--palette-purple-100);
+  --ds-background-discovery-hovered: var(--palette-purple-200);
+  --ds-background-discovery-bold: var(--palette-purple-700);
+
+  --ds-background-disabled: var(--palette-neutral-200a);
+  --ds-background-input: var(--palette-neutral-0);
+  --ds-background-input-hovered: var(--palette-neutral-100);
+
+  /* ---------------------------------------------------------------- Semantic: border */
+  --ds-border: var(--palette-neutral-300a);
+  --ds-border-bold: var(--palette-neutral-600);
+  --ds-border-input: var(--palette-neutral-500);
+  --ds-border-focused: var(--palette-blue-500);
+  --ds-border-selected: var(--palette-blue-700);
+  --ds-border-brand: var(--palette-blue-700);
+  --ds-border-disabled: var(--palette-neutral-200a);
+  --ds-border-inverse: var(--palette-neutral-0);
+  --ds-border-danger: var(--palette-red-600);
+  --ds-border-warning: var(--palette-orange-600);
+  --ds-border-success: var(--palette-lime-600);
+  --ds-border-information: var(--palette-blue-600);
+  --ds-border-discovery: var(--palette-purple-600);
+
+  /* ---------------------------------------------------------------- Elevation */
+  --ds-surface: var(--palette-neutral-0);
+  --ds-surface-hovered: var(--palette-neutral-200);
+  --ds-surface-pressed: var(--palette-neutral-300);
+  --ds-surface-sunken: var(--palette-neutral-100);
+  --ds-surface-raised: var(--palette-neutral-0);
+  --ds-surface-raised-hovered: var(--palette-neutral-200);
+  --ds-surface-overlay: var(--palette-neutral-0);
+  --ds-surface-overlay-hovered: var(--palette-neutral-200);
+
+  --ds-shadow-raised: 0px 1px 1px #1e1f2140, 0px 0px 1px #1e1f214f;
+  --ds-shadow-overlay: 0px 8px 12px #1e1f2126, 0px 0px 1px #1e1f214f;
+  --ds-shadow-overflow: 0px 0px 8px #1e1f2129, 0px 0px 1px #1e1f211f;
+
+  --ds-blanket: var(--palette-neutral-500a);
+  --ds-skeleton: var(--palette-neutral-200a);
+  --ds-skeleton-subtle: var(--palette-neutral-100a);
+
+  /* Layering (Atlassian z-index scale) */
+  --z-nav: 200;
+  --z-inline-dialog: 300;
+  --z-popup: 400;
+  --z-blanket: 500;
+  --z-modal: 510;
+  --z-flag: 600;
+  --z-spotlight: 700;
+  --z-tooltip: 800;
+
+  /* ---------------------------------------------------------------- Motion */
+  --ds-duration-instant: 0ms;
+  --ds-duration-xxshort: 50ms;
+  --ds-duration-xshort: 100ms;
+  --ds-duration-short: 150ms;
+  --ds-duration-medium: 200ms;
+  --ds-duration-long: 250ms;
+  --ds-duration-xlong: 400ms;
+  --ds-duration-xxlong: 600ms;
+
+  /* Enter and state changes. Fast start, gentle stop. */
+  --ds-easing-out-practical: cubic-bezier(0.4, 1, 0.6, 1);
+  /* Exits. Slow start, quick finish, so leaving UI gets out of the way. */
+  --ds-easing-in-practical: cubic-bezier(0.6, 0, 0.8, 0.6);
+  /* Things that move across the screen (drawers, repositioning). */
+  --ds-easing-inout-bold: cubic-bezier(0.4, 0, 0, 1);
+  /* Larger entrances such as toasts and sheets. */
+  --ds-easing-out-bold: cubic-bezier(0, 0.4, 0, 1);
+  /* Small morphs, sliding indicators and drawn marks (Affect UI's signature curve family). */
+  --ds-easing-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}

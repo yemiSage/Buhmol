@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Photo placeholder">
+  <rect width="1200" height="800" fill="#F0F1F2"/>
+  <rect x="300" y="250" width="600" height="220" rx="8" fill="#DDDEE1"/>
+  <rect x="585" y="470" width="30" height="180" fill="#DDDEE1"/>
+  <text x="600" y="372" font-family="Inter, Arial, sans-serif" font-size="28" fill="#6B6E76" text-anchor="middle">Location photo placeholder</text>
+</svg>
