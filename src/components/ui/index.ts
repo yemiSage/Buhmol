@@ -6,6 +6,7 @@
 export { default as BAvatar } from './BAvatar.vue'
 export { default as BBadge } from './BBadge.vue'
 export { default as BButton } from './BButton.vue'
+export { default as BDateRangePicker } from './BDateRangePicker.vue'
 export { default as BCheckbox } from './BCheckbox.vue'
 export { default as BEmptyState } from './BEmptyState.vue'
 export { default as BErrorState } from './BErrorState.vue'

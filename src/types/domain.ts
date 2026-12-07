@@ -24,6 +24,7 @@ export type CompanyRole = 'owner' | 'manager' | 'member'
 export type AccountStatus = 'active' | 'suspended'
 
 export interface User {
+  notifications?: { bookingUpdates: boolean; productUpdates: boolean }
   id: Id
   name: string
   email: string
@@ -62,7 +63,20 @@ export interface LocationPhoto {
   alt: string
 }
 
+export type MockupPoint = [number, number]
+export interface LocationMockup {
+  imageUrl: string | null
+  mediaKey: string | null
+  imageWidth: number
+  imageHeight: number
+  /** Clockwise normalised corners: top-left, top-right, bottom-right, bottom-left. */
+  screenCorners: [MockupPoint, MockupPoint, MockupPoint, MockupPoint]
+  screenAspectRatio: number
+  illustrative: boolean
+}
+
 export interface Location {
+  mockup?: LocationMockup
   id: Id
   slug: string
   name: string
@@ -122,6 +136,8 @@ export interface LocationPricing {
 
 /** Price summary for a proposed booking (PRD 5.4 step 3). Computed by the server. */
 export interface Quote {
+  screenTotal?: Kobo
+  designFee?: Kobo
   locationId: Id
   packageCode: PackageCode
   slots: number
@@ -187,6 +203,11 @@ export interface BookingStatusEvent {
 }
 
 export interface Booking {
+  /** Null design fee means a separate quote is required before payment. */
+  designRequest?: { brief: string; fee: Kobo | null }
+  paymentMethod?: PaymentMethod
+  paidAt?: IsoDateTime
+  creationKey?: string
   id: Id
   /** Customer-facing reference, e.g. "BHM-24A7K2". */
   reference: string
@@ -239,6 +260,8 @@ export interface ScreeningResult {
 }
 
 export interface Ad {
+  /** Browser-stored upload used by the local mock. */
+  localMediaKey?: string
   id: Id
   bookingId: Id
   fileName: string

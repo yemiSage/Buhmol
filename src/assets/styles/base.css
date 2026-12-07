@@ -115,3 +115,11 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Compact page titles on phone and tablet layouts; desktop display roles retain their scale. */
+@media (max-width: 63.99rem) {
+  #app h1 {
+    font-size: 1.25rem !important;
+    line-height: 1.4 !important;
+  }
+}

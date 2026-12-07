@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 import EmailVerifyBanner from '@/components/layout/portal/EmailVerifyBanner.vue'
 import PortalSidebar from '@/components/layout/portal/PortalSidebar.vue'
 import PortalTopbar from '@/components/layout/portal/PortalTopbar.vue'
+import PortalMobileNav from '@/components/layout/portal/PortalMobileNav.vue'
 
 /**
  * Customer portal shell. Desktop (1024px and up): a grey sidebar that can collapse to icons, and
@@ -30,11 +31,14 @@ function toggle() {
 }
 
 const drawer = useTemplateRef<HTMLDialogElement>('drawer')
+const menuOpen = ref(false)
 function openDrawer() {
   drawer.value?.showModal()
+  menuOpen.value = true
 }
 function closeDrawer() {
   drawer.value?.close()
+  menuOpen.value = false
 }
 function onDrawerClick(event: MouseEvent) {
   if (event.target === drawer.value) closeDrawer()
@@ -59,11 +63,11 @@ watch(() => route.fullPath, closeDrawer)
       <div
         class="flex flex-1 flex-col bg-surface lg:rounded-xl lg:border lg:border-default lg:shadow-raised"
       >
-        <PortalTopbar @open-menu="openDrawer" />
+        <PortalTopbar />
         <main
           id="main"
           tabindex="-1"
-          class="flex flex-1 flex-col gap-6 px-4 py-6 outline-none sm:px-6 lg:px-8"
+          class="portal-main flex flex-1 flex-col gap-6 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none sm:px-6 lg:px-8 lg:pb-6"
         >
           <EmailVerifyBanner />
           <slot />
@@ -72,17 +76,46 @@ watch(() => route.fullPath, closeDrawer)
     </div>
   </div>
 
+  <PortalMobileNav :menu-open="menuOpen" @open-menu="openDrawer" />
+
   <dialog
+    id="portal-mobile-menu"
     ref="drawer"
     aria-label="Menu"
-    class="portal-drawer m-0 h-dvh max-h-none w-[min(18rem,86vw)] max-w-none bg-surface-sunken p-0 backdrop:bg-blanket lg:hidden"
+    class="portal-drawer m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-3xl bg-surface p-0 backdrop:bg-blanket lg:hidden"
     @click="onDrawerClick"
+    @close="menuOpen = false"
   >
     <PortalSidebar mode="drawer" @close="closeDrawer" />
   </dialog>
 </template>
 
 <style scoped>
+/* Shared page chrome keeps the title, back link and existing page actions below the 56px topbar. */
+.portal-main :deep(.portal-page-header) {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 20;
+  margin-top: -1.5rem;
+  margin-inline: -1rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--ds-border);
+  background: color-mix(in srgb, var(--ds-surface) 94%, transparent);
+  backdrop-filter: blur(20px);
+}
+@media (min-width: 40rem) {
+  .portal-main :deep(.portal-page-header) {
+    margin-inline: -1.5rem;
+    padding-inline: 1.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .portal-main :deep(.portal-page-header) {
+    margin-inline: -2rem;
+    padding-inline: 2rem;
+  }
+}
+
 .portal-drawer[open] {
   animation: drawer-in var(--ds-duration-long) var(--ds-easing-out-bold);
 }
@@ -91,7 +124,7 @@ watch(() => route.fullPath, closeDrawer)
 }
 @keyframes drawer-in {
   from {
-    transform: translateX(-100%);
+    transform: translateY(100%);
   }
 }
 @keyframes blanket-in {

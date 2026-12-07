@@ -210,3 +210,24 @@ The browser can't be trusted with these. The mock implements the ones marked ✓
 | Price changes apply to new bookings only                                                                         | PRD 8    | Phase 3                             |
 | Every admin action is written to the audit log                                                                   | PRD 10.1 | Phase 3                             |
 | Role checks happen on the server, for every request                                                              | PRD 10.1 | ✓                                   |
+
+## Portal additions: booking, checkout and account settings
+
+The mock implementation and HTTP adapter expose the following additions. These are backend
+contracts; HTTP mode requires the matching server implementation.
+
+| Endpoint | Request / response | Rules |
+| --- | --- | --- |
+| `GET /auth/accounts` | `User[]` | Only accounts already authenticated in this browser session group; never enumerate arbitrary users. |
+| `POST /auth/switch-account` | `{ userId }` → `Session` | Requires an existing valid remembered session for that account. |
+| `PATCH /auth/profile` | Optional `name`, `phone`, `notifications: { bookingUpdates, productUpdates }` → `User` | Only the authenticated user's fields may change. Role, ownership and email cannot be changed here. |
+| `POST /auth/change-password` | `{ currentPassword, password, confirmPassword }` → `204` | Verify the current password and invalidate other sessions for the same account. |
+| `POST /bookings` | `CreateBookingInput` → `Booking` | Require a verified customer; calculate pricing and design fee server-side, validate creative, recheck capacity and create a payment hold atomically. Deduplicate `requestKey` per creating user. |
+| `POST /payments/checkout` | `{ bookingId, method: 'card' \| 'bank_transfer' \| 'ussd' }` → `{ booking, redirectUrl? }` | Require booking access, valid hold and accepted price. HTTP checkout must return a secure hosted gateway URL; payment confirmation is server-owned. |
+
+`CreateBookingInput` extends a quote request with a stable `requestKey` and `creative`. Creative is
+an upload's validated metadata or `{ kind: 'design', brief }`. Mock upload metadata includes a local
+`mediaKey`; HTTP deployments need a server upload flow and a server-issued asset reference instead.
+Design assistance costs ₦25,000 per design. The server includes `screenTotal`, `designFee` and the
+combined `total` in its quote. It derives the fee from the creative choice rather than trusting a
+client-supplied amount. Mock payments simulate success and never process real funds.

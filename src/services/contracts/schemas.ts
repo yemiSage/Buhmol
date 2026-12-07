@@ -58,6 +58,24 @@ export const resetPasswordSchema = z.object({
 })
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>
 
+export const updateProfileSchema = z.object({
+  name: z.string().trim().min(2, 'Enter your full name').max(80).optional(),
+  phone: nigerianPhoneSchema.optional(),
+  notifications: z.object({ bookingUpdates: z.boolean(), productUpdates: z.boolean() }).optional(),
+})
+export type UpdateProfileInput = z.input<typeof updateProfileSchema>
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Enter your current password'),
+    password: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((value) => value.password === value.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'The passwords do not match',
+  })
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>
+
 export const locationInputSchema = z.object({
   name: z.string().trim().min(3, 'Name must be at least 3 characters').max(80),
   area: z.string().trim().min(2, 'Enter the area, for example Lekki Phase 1').max(60),
@@ -82,3 +100,57 @@ export type LocationInput = z.infer<typeof locationInputSchema>
 export const cancelBookingSchema = z.object({
   reason: z.string().trim().min(5, 'Tell us why, in a few words').max(500),
 })
+
+export const createBookingSchema = z.object({
+  requestKey: z.string().min(1).max(100),
+  locationId: z.string().min(1),
+  packageCode: z.enum(['full', 'half', 'quarter', 'single']),
+  startDate: z.iso.date(),
+  endDate: z.iso.date(),
+  designAssistance: z.boolean().optional(),
+  creative: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('design'), brief: z.string().trim().min(20).max(3000) }),
+    z.object({
+      kind: z.literal('upload'),
+      fileName: z.string().min(1).max(255),
+      mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm']),
+      sizeBytes: z
+        .number()
+        .int()
+        .positive()
+        .max(50 * 1024 * 1024),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+      durationSeconds: z.number().positive().max(15.1),
+      mediaKey: z.string().min(1).max(200),
+    }),
+  ]),
+})
+
+const mockupPointSchema = z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)])
+export const locationMockupSchema = z
+  .object({
+    imageUrl: z
+      .string()
+      .max(2000)
+      .nullable()
+      .refine(
+        (value) =>
+          value === null ||
+          (value.startsWith('/') && !value.startsWith('//')) ||
+          /^https:\/\//.test(value),
+        'Use a local image or secure image URL.',
+      ),
+    mediaKey: z.string().max(200).nullable(),
+    imageWidth: z.number().int().min(1).max(16000),
+    imageHeight: z.number().int().min(1).max(16000),
+    screenCorners: z.tuple([
+      mockupPointSchema,
+      mockupPointSchema,
+      mockupPointSchema,
+      mockupPointSchema,
+    ]),
+    screenAspectRatio: z.number().min(0.1).max(20),
+    illustrative: z.boolean(),
+  })
+  .refine((value) => !!value.imageUrl || !!value.mediaKey, 'Upload a scene image first.')

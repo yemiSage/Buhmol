@@ -1,44 +1,78 @@
 <script setup lang="ts">
-import { BIcon } from '@/components/ui'
+import { computed, ref } from 'vue'
+import { BAvatar, BIcon, BIconButton } from '@/components/ui'
 
-import BillboardPoster from '../scene/BillboardPoster.vue'
-import { creatives } from '../scene/scene-data'
-
-/**
- * OPEN: placeholder quote. Kola Foods is a fictional company from the mock data. Replace with a
- * real customer's words, and their permission, before launch.
- */
+/** Illustrative story from the existing mock customer. Replace with approved customer feedback before launch. */
+const stories = [
+  {
+    quote: 'Seeing the booking move from review to live took the guesswork out of it.',
+    detail:
+      'We booked two slots on Admiralty Way on a Tuesday night and our ad was approved two days later.',
+    name: 'Tunde Bakare',
+    role: 'Owner, Kola Foods',
+  },
+]
+const active = ref(0)
+const story = computed(() => stories[active.value]!)
+function move(direction: number) {
+  active.value = (active.value + direction + stories.length) % stories.length
+}
 </script>
 
 <template>
-  <section aria-label="What advertisers say" class="py-24">
+  <section aria-labelledby="testimonials-title" class="bg-accent-green-bolder py-24">
     <div class="ds-container">
-      <div class="grid gap-4 lg:grid-cols-5">
-        <div class="aspect-4/3 overflow-hidden rounded-2xl lg:col-span-2 lg:aspect-auto">
-          <BillboardPoster
-            :creative="creatives.kola"
-            label="Illustration: a Kola Foods ad on a billboard at night."
-          />
-        </div>
-
-        <figure
-          class="flex flex-col justify-between gap-10 rounded-2xl bg-accent-green-bolder p-8 text-inverse sm:p-10 lg:col-span-3 lg:p-14"
-        >
-          <BIcon name="quote" variant="bold" :size="32" class="opacity-60" />
-          <blockquote class="text-heading-md font-medium text-pretty sm:text-heading-xl">
-            We booked two slots on Admiralty Way on a Tuesday night and our ad was approved two days
-            later. Seeing the booking move from review to live took the guesswork out of it.
-          </blockquote>
-          <figcaption class="flex items-center gap-3">
-            <span
-              class="grid size-10 place-items-center rounded-full bg-accent-green-subtler text-heading-xs text-accent-green"
-              aria-hidden="true"
+      <div class="testimonial-panel">
+        <div class="testimonial-intro">
+          <div>
+            <p class="flex items-center gap-2 text-body-sm text-default">
+              <span
+                class="size-2 rounded-full bg-accent-green-bolder"
+                aria-hidden="true"
+              />Advertiser stories
+            </p>
+            <h2
+              id="testimonials-title"
+              class="mt-4 max-w-64 text-heading-md font-normal! leading-relaxed! text-subtle"
             >
-              TB
-            </span>
+              The people behind the campaigns. Their stories, in their own words.
+            </h2>
+          </div>
+          <div class="mt-10 flex items-center gap-3 lg:mt-0">
+            <BIconButton
+              icon="arrowLeft"
+              label="Previous testimonial"
+              :disabled="stories.length < 2"
+              class="rounded-full! bg-surface"
+              @click="move(-1)"
+            />
+            <BIconButton
+              icon="arrowRight"
+              label="Next testimonial"
+              :disabled="stories.length < 2"
+              class="rounded-full! bg-surface"
+              @click="move(1)"
+            />
+            <span class="ml-2 text-body-sm text-subtlest tabular-nums"
+              >{{ String(active + 1).padStart(2, '0') }} /
+              {{ String(stories.length).padStart(2, '0') }}</span
+            >
+          </div>
+        </div>
+        <figure class="testimonial-story" aria-live="polite" aria-atomic="true">
+          <BIcon name="quote" variant="bold" :size="32" class="testimonial-quote-mark" />
+          <blockquote
+            class="text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.15] font-normal tracking-[-0.045em] text-pretty text-default"
+          >
+            {{ story.quote }}
+          </blockquote>
+          <p class="mt-7 max-w-xl text-body-lg text-pretty text-subtle">{{ story.detail }}</p>
+          <figcaption class="mt-12 flex items-center gap-3 lg:mt-16">
+            <BAvatar :name="story.name" :size="40" />
             <div>
-              <p class="text-heading-sm">Tunde Bakare</p>
-              <p class="text-body opacity-75">Owner, Kola Foods</p>
+              <p class="text-body font-medium text-default">{{ story.name }}</p>
+              <p class="mt-1 text-body-sm text-subtle">{{ story.role }}</p>
+              <p class="mt-1 text-body-sm text-subtlest">Sample customer story</p>
             </div>
           </figcaption>
         </figure>
@@ -46,3 +80,41 @@ import { creatives } from '../scene/scene-data'
     </div>
   </section>
 </template>
+
+<style scoped>
+.testimonial-panel {
+  display: grid;
+  gap: 48px;
+  padding: 40px 24px;
+  background: var(--ds-surface-sunken);
+}
+.testimonial-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.testimonial-story {
+  position: relative;
+  padding-top: 40px;
+}
+.testimonial-quote-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--ds-text-disabled);
+}
+@media (min-width: 64rem) {
+  .testimonial-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 80px;
+    padding: 72px 64px;
+  }
+  .testimonial-story {
+    padding-top: 0;
+    padding-left: 56px;
+  }
+  .testimonial-quote-mark {
+    top: 0;
+  }
+}
+</style>

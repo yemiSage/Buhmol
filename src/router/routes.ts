@@ -53,6 +53,42 @@ function authRoute(
 }
 
 export const routes: RouteRecordRaw[] = [
+  { path: '/admin', name: 'admin-home', redirect: '/admin/mockups' },
+  {
+    path: '/admin/mockups',
+    name: 'admin-mockups',
+    component: () => import('@/pages/admin/MockupTemplatesPage.vue'),
+    meta: {
+      title: 'Location mockups',
+      layout: 'portal',
+      requiresAuth: true,
+      roles: ['admin', 'super_admin'],
+    },
+  },
+  {
+    path: '/account/settings',
+    name: 'account-settings',
+    component: () => import('@/pages/account/settings/SettingsPage.vue'),
+    meta: { title: 'Settings', layout: 'portal', requiresAuth: true, roles: ['customer'] },
+  },
+  {
+    path: '/book',
+    name: 'book-screen',
+    component: () => import('@/pages/account/booking/BookScreenPage.vue'),
+    meta: { title: 'Book a screen', layout: 'portal', requiresAuth: true, roles: ['customer'] },
+  },
+  {
+    path: '/account/preview',
+    name: 'account-preview',
+    component: () => import('@/pages/account/booking/MockupPage.vue'),
+    meta: { title: 'View mockup', layout: 'portal', requiresAuth: true, roles: ['customer'] },
+  },
+  {
+    path: '/account/payments',
+    name: 'account-payments',
+    component: () => import('@/pages/account/payments/PaymentsPage.vue'),
+    meta: { title: 'Payments', layout: 'portal', requiresAuth: true, roles: ['customer'] },
+  },
   {
     path: '/',
     name: 'home',

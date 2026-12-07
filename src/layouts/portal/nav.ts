@@ -23,7 +23,13 @@ export interface PortalNavGroup {
 
 export const portalNav: PortalNavGroup[] = [
   {
+    label: 'Admin',
+    visibleFor: (user) => user.role === 'admin' || user.role === 'super_admin',
+    items: [{ label: 'Location mockups', icon: 'image', to: '/admin/mockups' }],
+  },
+  {
     label: 'Main menu',
+    visibleFor: (user) => user.role === 'customer',
     items: [
       { label: 'Overview', icon: 'dashboard', to: '/account', exact: true },
       { label: 'My bookings', icon: 'calendar', to: '/account/bookings' },

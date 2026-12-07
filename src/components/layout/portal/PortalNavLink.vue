@@ -25,7 +25,7 @@ const active = computed(() => {
 })
 
 const base =
-  'flex h-9 w-full items-center gap-3 rounded-lg text-body font-medium transition-[background-color,color,box-shadow] duration-150 ease-out-practical'
+  'flex h-11 w-full items-center gap-3 rounded-lg text-body font-medium transition-[background-color,color] duration-150 ease-out-practical'
 </script>
 
 <template>
@@ -44,7 +44,7 @@ const base =
         base,
         collapsed ? 'justify-center' : 'px-2.5',
         active
-          ? 'bg-surface text-default shadow-raised'
+          ? 'bg-accent-green-bolder text-inverse'
           : 'text-subtle hover:bg-neutral-subtle-hovered hover:text-default active:bg-neutral-subtle-pressed',
       ]"
     >
@@ -52,7 +52,7 @@ const base =
         :name="item.icon"
         :size="20"
         :variant="active ? 'bold' : 'linear'"
-        :class="active ? 'text-icon' : 'text-icon-subtle'"
+        :class="active ? 'text-inverse' : 'text-icon-subtle'"
       />
       <span v-if="!collapsed" class="truncate">{{ item.label }}</span>
     </RouterLink>

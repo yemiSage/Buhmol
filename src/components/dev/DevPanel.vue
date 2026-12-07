@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { BButton, BIconButton, BSelect } from '@/components/ui'
 import { api } from '@/services'
@@ -20,6 +21,7 @@ import type { ApiErrorCode } from '@/types/api'
  * without editing code. Never shipped in production builds.
  */
 const session = useSessionStore()
+const route = useRoute()
 const toasts = useToastStore()
 const open = ref(false)
 
@@ -82,7 +84,14 @@ function resetData() {
 </script>
 
 <template>
-  <div class="fixed right-4 bottom-4 z-(--z-popup) flex flex-col items-end gap-2">
+  <div
+    :class="[
+      'fixed right-4 z-(--z-popup) flex flex-col items-end gap-2',
+      route.meta.layout === 'portal'
+        ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-4'
+        : 'bottom-4',
+    ]"
+  >
     <section
       v-if="open"
       id="dev-panel"

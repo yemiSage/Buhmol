@@ -20,6 +20,7 @@ import type {
   Kobo,
   Location,
   LocationPricing,
+  LocationMockup,
   LocationStatus,
   PackageCode,
   PlatformSettings,
@@ -52,10 +53,15 @@ export interface Session {
 }
 
 export interface AuthService {
+  updateProfile(input: import('./schemas').UpdateProfileInput): Promise<User>
+  changePassword(input: import('./schemas').ChangePasswordInput): Promise<void>
   /** The signed-in user, or null for a visitor. Never throws UNAUTHENTICATED. */
   getSession(): Promise<Session | null>
   signIn(input: SignInInput): Promise<Session>
   signOut(): Promise<void>
+  /** Accounts already authenticated in this browser; never arbitrary users. */
+  listAccounts(): Promise<User[]>
+  switchAccount(userId: Id): Promise<Session>
   /**
    * Creates an individual or company account (the person becomes the company's owner), signs them
    * in and sends a verification email. VALIDATION_ERROR on `email` if the address is taken.
@@ -83,6 +89,8 @@ export type LocationSortField = 'name' | 'area' | 'status' | 'createdAt'
 export type LocationListParams = ListParams<LocationFilters, LocationSortField>
 
 export interface LocationsService {
+  /** Admin-managed scene image and screen placement for customer artwork previews. */
+  updateMockup(id: Id, input: LocationMockup): Promise<Location>
   /** Visitors and customers see Active and Coming Soon only. Admins also see Inactive. */
   list(params?: LocationListParams): Promise<Paginated<Location>>
   getBySlug(slug: string): Promise<Location>
@@ -95,6 +103,7 @@ export interface LocationsService {
 // ------------------------------------------------------------------------------------ Pricing and availability
 
 export interface QuoteRequest {
+  designAssistance?: boolean
   locationId: Id
   packageCode: PackageCode
   startDate: IsoDate
@@ -125,6 +134,7 @@ export type BookingSortField = 'createdAt' | 'startDate' | 'total' | 'status' | 
 export type BookingListParams = ListParams<BookingFilters, BookingSortField>
 
 export interface BookingsService {
+  create(input: CreateBookingInput): Promise<Booking>
   /** Customers get their own (or their company's). Admins get all. */
   list(params?: BookingListParams): Promise<Paginated<Booking>>
   get(id: Id): Promise<Booking>
@@ -152,6 +162,30 @@ export interface CancellationTerms {
   refundRule: RefundRule
 }
 
+export interface CreateBookingInput extends QuoteRequest {
+  requestKey: string
+  creative:
+    | { kind: 'design'; brief: string }
+    | {
+        kind: 'upload'
+        fileName: string
+        mimeType: string
+        sizeBytes: number
+        width: number
+        height: number
+        durationSeconds: number
+        mediaKey: string
+      }
+}
+
+export interface PaymentsService {
+  /** Hosted checkout in HTTP mode; simulated payment in mock mode. Never accepts card details. */
+  checkout(
+    bookingId: Id,
+    method: import('@/types/domain').PaymentMethod,
+  ): Promise<{ booking: Booking; redirectUrl?: string }>
+}
+
 export interface Receipt {
   url: string
   fileName: string
@@ -176,5 +210,6 @@ export interface Services {
   pricing: PricingService
   availability: AvailabilityService
   bookings: BookingsService
+  payments: PaymentsService
   settings: SettingsService
 }

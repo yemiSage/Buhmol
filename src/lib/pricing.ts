@@ -17,6 +17,9 @@ export const LOOP = {
   loopsPerDay: 720,
 } as const
 
+/** Design assistance fee: ₦25,000 per design, stored in kobo. */
+export const DESIGN_ASSISTANCE_FEE = 2_500_000
+
 export const SLOT_PACKAGES: SlotPackage[] = [
   { code: 'full', name: 'Full takeover', slots: 8, share: 1, playsPerDay: 5760 },
   { code: 'half', name: 'Half', slots: 4, share: 0.5, playsPerDay: 2880 },

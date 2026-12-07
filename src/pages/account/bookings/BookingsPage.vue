@@ -125,8 +125,8 @@ const detailRoute = (booking: Booking) => ({
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
-    <header class="flex flex-wrap items-end justify-between gap-4">
+  <div class="flex min-h-0 flex-1 flex-col gap-6">
+    <header class="portal-page-header flex flex-wrap items-end justify-between gap-4">
       <div class="flex flex-col gap-1">
         <h1 class="text-heading-xl text-default">My bookings</h1>
         <p class="text-body text-subtle">
@@ -143,7 +143,7 @@ const detailRoute = (booking: Booking) => ({
     <section
       v-if="hasNoBookings"
       aria-label="No bookings yet"
-      class="rounded-xl border border-dashed border-bold"
+      class="grid flex-1 place-items-center rounded-xl border border-dashed border-bold"
     >
       <BEmptyState
         icon="calendar"
@@ -197,12 +197,15 @@ const detailRoute = (booking: Booking) => ({
         :error="query.error.value"
         title="We couldn't load your bookings"
         :retrying="query.isLoading.value"
-        class="rounded-xl border border-default py-16"
+        class="flex-1 rounded-xl border border-default py-16"
         @retry="query.refresh()"
       />
 
-      <div v-else class="flex flex-col gap-4">
-        <div class="overflow-hidden rounded-xl border border-default bg-surface px-4">
+      <div
+        v-else
+        class="flex min-h-80 flex-1 flex-col overflow-hidden rounded-xl border border-default bg-surface"
+      >
+        <div class="flex-1 overflow-x-auto px-4">
           <BTable
             :columns="columns"
             :rows="rows"
@@ -265,6 +268,8 @@ const detailRoute = (booking: Booking) => ({
           :meta="query.data.value.meta"
           label="Bookings pages"
           :disabled="query.isLoading.value"
+          always-show
+          class="shrink-0 border-t border-default px-4 py-4"
           @change="list.page.value = $event"
         />
       </div>

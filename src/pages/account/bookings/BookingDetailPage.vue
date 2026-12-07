@@ -99,13 +99,51 @@ function onCancelled(updated: Booking) {
 
 <template>
   <div class="flex flex-col gap-6">
-    <RouterLink
-      :to="backTo"
-      class="inline-flex w-fit items-center gap-1 rounded-xs text-body-sm text-subtle hover:text-default"
-    >
-      <BIcon name="arrowLeft" :size="16" />
-      All bookings
-    </RouterLink>
+    <header class="portal-page-header flex flex-col gap-4">
+      <RouterLink
+        :to="backTo"
+        class="inline-flex w-fit items-center gap-1 rounded-xs text-body-sm text-subtle hover:text-default"
+      >
+        <BIcon name="arrowLeft" :size="16" />
+        All bookings
+      </RouterLink>
+      <div v-if="booking && data" class="flex flex-wrap items-start justify-between gap-4">
+        <div class="flex min-w-0 flex-col gap-1">
+          <div class="flex flex-wrap items-center gap-3">
+            <h1 class="text-heading-xl text-default">{{ booking.locationName }}</h1>
+            <BStatusLozenge :status="booking.status" />
+          </div>
+          <p class="text-body text-subtle">
+            <span class="font-mono text-code">{{ booking.reference }}</span>
+            · {{ formatDateRange(booking.startDate, booking.endDate) }}
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <BButton
+            :to="{ path: '/account/preview', query: { booking: booking.id } }"
+            icon-before="show"
+            >View mockup</BButton
+          >
+          <BButton
+            v-if="booking.status === 'pending_payment' && booking.paymentStatus !== 'paid'"
+            :to="{ path: '/account/payments', query: { booking: booking.id } }"
+            appearance="bold"
+            >Pay now</BButton
+          >
+          <BButton
+            v-if="hasReceipt"
+            icon-before="receipt"
+            :loading="receipt.isPending.value"
+            @click="receipt.run(booking.id)"
+          >
+            Download receipt
+          </BButton>
+          <BButton v-if="data.terms.allowed" appearance="danger" @click="cancelOpen = true">
+            Cancel booking
+          </BButton>
+        </div>
+      </div>
+    </header>
 
     <section
       v-if="notFound"
@@ -145,37 +183,34 @@ function onCancelled(updated: Booking) {
     </div>
 
     <template v-else-if="booking">
-      <header class="flex flex-wrap items-start justify-between gap-4">
-        <div class="flex min-w-0 flex-col gap-1">
-          <div class="flex flex-wrap items-center gap-3">
-            <h1 class="text-heading-xl text-default">{{ booking.locationName }}</h1>
-            <BStatusLozenge :status="booking.status" />
-          </div>
-          <p class="text-body text-subtle">
-            <span class="font-mono text-code">{{ booking.reference }}</span>
-            · {{ formatDateRange(booking.startDate, booking.endDate) }}
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <BButton
-            v-if="hasReceipt"
-            icon-before="receipt"
-            :loading="receipt.isPending.value"
-            @click="receipt.run(booking.id)"
-          >
-            Download receipt
-          </BButton>
-          <BButton v-if="data.terms.allowed" appearance="danger" @click="cancelOpen = true">
-            Cancel booking
-          </BButton>
-        </div>
-      </header>
-
       <StatusCallout :booking="booking" />
 
       <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div class="flex min-w-0 flex-col gap-6">
           <AdPreview :booking="booking" :ads="data.ads" />
+          <AccountPanel
+            v-if="booking.designRequest"
+            id="design-request"
+            title="Design assistance"
+            icon="image"
+          >
+            <div class="space-y-4 p-4">
+              <div class="flex justify-between gap-3 text-body">
+                <span>Design fee</span
+                ><strong>{{
+                  booking.designRequest.fee !== null
+                    ? formatNaira(booking.designRequest.fee)
+                    : 'Awaiting quote'
+                }}</strong>
+              </div>
+              <div>
+                <p class="text-body-sm text-subtlest">Your brief</p>
+                <p class="mt-2 text-body whitespace-pre-wrap wrap-anywhere">
+                  {{ booking.designRequest.brief }}
+                </p>
+              </div>
+            </div>
+          </AccountPanel>
           <StatusTimeline :booking="booking" :viewer-id="session.user?.id" />
         </div>
 

@@ -25,8 +25,8 @@ const plural = (count: number) => `${count} booking${count === 1 ? '' : 's'}`
 
 <template>
   <div class="flex flex-col gap-6 p-4 sm:flex-row sm:items-center sm:gap-8 sm:p-5">
-    <div class="flex shrink-0 flex-col gap-3" aria-hidden="true">
-      <div class="grid w-fit grid-cols-10 gap-1.5" @pointerleave="active = null">
+    <div class="flex w-full shrink-0 flex-col gap-3 sm:w-auto" aria-hidden="true">
+      <div class="status-dot-grid" @pointerleave="active = null">
         <span
           v-for="(key, index) in dots"
           :key="index"
@@ -72,3 +72,25 @@ const plural = (count: number) => `${count} booking${count === 1 ? '' : 's'}`
     </ul>
   </div>
 </template>
+
+<style scoped>
+.status-dot-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(20, 0.875rem);
+  justify-content: space-between;
+  row-gap: 0.375rem;
+}
+@media (max-width: 22.49rem) {
+  .status-dot-grid {
+    grid-template-columns: repeat(10, 0.875rem);
+  }
+}
+@media (min-width: 40rem) {
+  .status-dot-grid {
+    width: fit-content;
+    grid-template-columns: repeat(10, 1rem);
+    gap: 0.375rem;
+  }
+}
+</style>

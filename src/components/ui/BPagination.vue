@@ -10,7 +10,13 @@ import BIconButton from './BIconButton.vue'
  * Pages of a long list: the range shown, previous and next, and page numbers with gaps.
  * Numbers use tabular figures so the row doesn't shift between page 1 and page 10.
  */
-const props = defineProps<{ meta: PageMeta; label?: string; disabled?: boolean }>()
+const props = defineProps<{
+  meta: PageMeta
+  label?: string
+  disabled?: boolean
+  /** Keep page controls visible when there is only one page. */
+  alwaysShow?: boolean
+}>()
 const emit = defineEmits<{ change: [page: number] }>()
 
 const range = computed(() => {
@@ -51,7 +57,7 @@ function go(page: number) {
         {{ formatNumber(meta.totalItems) }}
       </template>
     </p>
-    <div v-if="meta.totalPages > 1" class="flex items-center gap-1">
+    <div v-if="alwaysShow || meta.totalPages > 1" class="flex items-center gap-1">
       <BIconButton
         icon="chevronLeft"
         label="Previous page"

@@ -151,3 +151,52 @@ Not set up yet: end-to-end tests. Playwright fits once Phase 2 flows (booking, p
 | Mock data looks stale or broken                                   | Dev panel, Reset mock data. Or bump `SCHEMA_VERSION`                             |
 | Stuck signed in as someone                                        | Dev panel, Signed in as, Signed out                                              |
 | App fails at startup with an env error                            | Check `.env.local` against `.env.example`; `http` mode needs `VITE_API_BASE_URL` |
+
+## Booking, checkout and account settings preview
+
+The portal now includes `/book`, `/account/preview`, `/account/payments` and `/account/settings`.
+Booking quotes and capacity checks come from the service layer. A booking creates a short-lived
+hold; payment is idempotent and checks ownership and hold expiry again. Design assistance adds
+₦25,000 (2,500,000 kobo) per design to the server quote and retains the customer's brief.
+
+In mock mode, artwork files are kept in IndexedDB, with account-scoped keys. Booking drafts use
+account-scoped session storage, and uploaded artwork survives a refresh in the same browser.
+The mock accepts JPG, PNG, WebP, MP4 and WebM files up to 50 MB; videos must be at most 15 seconds.
+The billboard preview is illustrative rather than a photograph of the selected location.
+
+Mock checkout does not charge money or collect bank/card credentials. HTTP mode expects a hosted
+checkout redirect from `/payments/checkout`; the backend must confirm payment through its gateway.
+Before enabling HTTP uploads, replace local media storage with authenticated server uploads and
+signed media URLs. The mock upload keys must not be treated as server asset IDs.
+
+The account menu can authenticate another account and switch between authenticated browser
+sessions. Switching reloads the portal to discard the previous account's queries and draft state.
+Passwords are never saved by the switcher. The real backend must scope remembered accounts to
+server-issued browser sessions and keep the credential/session tokens in secure cookies.
+
+Settings supports profile updates, notification preferences and password changes through the auth
+service. As with other mock email behavior, saved notification preferences do not send real email.
+The testimonial remains the existing fictional customer story; replace it with approved feedback
+before launch. Navigation arrows remain disabled while there is only one story.
+
+## Location mockup templates and mobile portal
+
+Each demo location now has its own scene: the existing Lekki sunset image, a generated Ikeja
+commercial-street image and a generated Victoria Island evening image. They are illustrative
+placeholders rather than photographs of those addresses. The new JPEGs total about 1 MB and reuse
+existing dependencies. Defaults are in `lib/mockup-templates.ts`; saved admin templates override
+them without reseeding or deleting existing bookings.
+
+Staff can open `/admin/mockups` (demo admin: `funke@buhmol.example.com`) to upload a photo, mark
+four inner screen corners clockwise from the top left, fine-tune placement and save the template.
+The preview uses a projective transform and keeps customer artwork separate from the scene.
+Template uploads in the local mock are stored in this browser's IndexedDB. Production requires
+shared server storage and signed/public image URLs through the HTTP adapter. Customer roles
+cannot update templates. `PATCH /admin/locations/:id/mockup` accepts `LocationMockup` and requires
+an admin or super-admin session.
+
+Below 1024px, portal navigation is a fixed bottom bar; the overflow menu is a bottom sheet with
+secondary destinations and account controls. The top bar is sticky with a blurred backdrop.
+Mobile h1 titles use 20px consistently, while desktop display roles retain their scale. The
+preview location picker becomes a dropdown below 768px. Payments use a transaction list below
+768px and open details in a bottom sheet; larger screens keep the table.

@@ -114,15 +114,15 @@ const cards = computed(() => {
 const columns: TableColumn[] = [
   { key: 'booking', label: 'Booking' },
   { key: 'dates', label: 'Dates', hideBelow: 'md' },
-  { key: 'slots', label: 'Slots', align: 'end', hideBelow: 'lg', width: '5rem' },
-  { key: 'total', label: 'Amount', align: 'end', width: '9rem', hideBelow: 'md' },
-  { key: 'status', label: 'Status', width: '10rem' },
+  { key: 'slots', label: 'Slots', align: 'end', hideBelow: 'lg' },
+  { key: 'total', label: 'Amount', align: 'end', hideBelow: 'md' },
+  { key: 'status', label: 'Status' },
 ]
 </script>
 
 <template>
   <div class="flex flex-col gap-6">
-    <header class="flex flex-wrap items-end justify-between gap-4">
+    <header class="portal-page-header flex flex-wrap items-end justify-between gap-4">
       <div class="flex flex-col gap-1">
         <h1 class="text-heading-xl text-default">Overview</h1>
         <p class="flex items-center gap-1 text-body text-subtle">
@@ -133,12 +133,17 @@ const columns: TableColumn[] = [
         </p>
       </div>
       <div class="flex items-center gap-2">
-        <span class="text-body-sm text-subtlest" aria-live="polite">{{ updatedLabel }}</span>
+        <span class="hidden text-body-sm text-subtlest lg:inline" aria-live="polite">{{
+          updatedLabel
+        }}</span>
         <BIconButton
           icon="refresh"
           label="Refresh"
           :disabled="query.isLoading.value"
-          :class="query.isLoading.value && !loading ? '[&_svg]:animate-spin' : ''"
+          :class="[
+            'hidden! lg:inline-grid!',
+            query.isLoading.value && !loading ? '[&_svg]:animate-spin' : '',
+          ]"
           @click="query.refresh()"
         />
         <BButton :to="bookRoute" appearance="bold" icon-before="add">Book a screen</BButton>
@@ -219,7 +224,7 @@ const columns: TableColumn[] = [
             row-key="id"
             caption="Your most recent bookings"
             :busy="query.isLoading.value"
-            class="px-4"
+            class="px-4 [&_table]:table-fixed max-md:[&_tr>:last-child]:text-right"
           >
             <template #cell-booking="{ row }">
               <span class="flex flex-col">

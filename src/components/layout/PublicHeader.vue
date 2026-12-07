@@ -74,10 +74,10 @@ watch(
   <header v-if="floating" class="fixed inset-x-0 top-0 z-(--z-nav) px-3 pt-3 sm:px-4 sm:pt-5">
     <div
       :class="[
-        'mx-auto flex h-14 items-center gap-1 rounded-full border pr-2 pl-4 backdrop-blur-xl transition-[background-color,border-color,color,box-shadow] duration-300 ease-out-practical md:w-fit md:gap-2',
+        'mx-auto flex h-14 items-center gap-1 rounded-full border pr-2 pl-4 backdrop-blur-xl transition-[background-color,border-color,color] duration-300 ease-out-practical md:w-fit md:gap-2',
         onPhoto
           ? 'border-white/15 bg-[#140e0a]/30 text-white'
-          : 'border-default bg-surface/85 text-default shadow-overlay',
+          : 'border-default bg-surface/85 text-default',
       ]"
     >
       <RouterLink
@@ -156,7 +156,7 @@ watch(
         'mt-2 rounded-3xl border p-2 backdrop-blur-xl md:hidden motion-safe:animate-rise-in',
         onPhoto
           ? 'border-white/15 bg-[#140e0a]/70 text-white'
-          : 'border-default bg-surface/95 text-default shadow-overlay',
+          : 'border-default bg-surface/95 text-default',
       ]"
     >
       <ul class="flex flex-col">

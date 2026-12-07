@@ -2,9 +2,10 @@ import type { z } from 'zod'
 
 import { addDays, daysInclusive, eachDay, rangesOverlap, todayInLagos } from '@/lib/dates'
 import { apiError } from '@/lib/errors'
+import { validMockupCorners } from '@/lib/mockup-templates'
 import { formatNumber } from '@/lib/money'
-import { quoteTotal, SLOT_PACKAGES } from '@/lib/pricing'
-import type { Booking, Company, DayAvailability, Location, User } from '@/types/domain'
+import { DESIGN_ASSISTANCE_FEE, quoteTotal, SLOT_PACKAGES } from '@/lib/pricing'
+import type { Ad, Booking, Company, DayAvailability, Location, User } from '@/types/domain'
 
 import type {
   AuthService,
@@ -18,8 +19,12 @@ import type {
 } from '../contracts'
 import {
   cancelBookingSchema,
+  createBookingSchema,
+  updateProfileSchema,
+  changePasswordSchema,
   forgotPasswordSchema,
   locationInputSchema,
+  locationMockupSchema,
   registerSchema,
   resetPasswordSchema,
   signInSchema,
@@ -31,8 +36,11 @@ import { consumesCapacity } from './seed/bookings'
 import { MOCK_PASSWORD } from './seed/people'
 import {
   currentUser,
+  rememberedAccounts,
+  activateAccount,
   endSession,
   isStaff,
+  readToken,
   requireUser,
   SESSION_HOURS,
   startSession,
@@ -140,6 +148,29 @@ function redeemEmailToken(kind: MockEmailToken['kind'], token: string): User {
 }
 
 const auth: AuthService = {
+  updateProfile: (input) =>
+    simulate(() => {
+      const user = requireUser()
+      const data = validate(updateProfileSchema, input)
+      if (data.phone) data.phone = formatPhone(data.phone)
+      Object.assign(user, data)
+      persist()
+      return user
+    }),
+  changePassword: (input) =>
+    simulate(() => {
+      const user = requireUser()
+      const data = validate(changePasswordSchema, input)
+      if (data.currentPassword !== (getDb().passwords[user.id] ?? MOCK_PASSWORD))
+        throw apiError('VALIDATION_ERROR', 'Check your current password.', {
+          currentPassword: 'This password is incorrect',
+        })
+      getDb().passwords[user.id] = data.password
+      const active = readToken()
+      for (const [token, userId] of Object.entries(getDb().sessions))
+        if (userId === user.id && token !== active) delete getDb().sessions[token]
+      persist()
+    }),
   getSession: () =>
     simulate(() => {
       const user = currentUser()
@@ -161,6 +192,16 @@ const auth: AuthService = {
     }),
 
   signOut: () => simulate(() => endSession()),
+  listAccounts: () =>
+    simulate(() => {
+      requireUser()
+      return rememberedAccounts()
+    }),
+  switchAccount: (userId) =>
+    simulate(() => {
+      requireUser()
+      return sessionFor(activateAccount(userId))
+    }),
 
   register: (input) =>
     simulate(() => {
@@ -259,6 +300,23 @@ const auth: AuthService = {
 // ------------------------------------------------------------------------------------ Locations
 
 const locations: LocationsService = {
+  updateMockup: (id, input) =>
+    simulate(() => {
+      requireUser('admin', 'super_admin')
+      const location = findLocation(id)
+      const data = validate(locationMockupSchema, input)
+      if (!validMockupCorners(data.screenCorners))
+        throw apiError(
+          'VALIDATION_ERROR',
+          'Mark the screen corners clockwise: top-left, top-right, bottom-right, bottom-left.',
+        )
+      if (data.mediaKey && !data.mediaKey.startsWith(`template:${id}:`))
+        throw apiError('VALIDATION_ERROR', 'This image does not belong to this mockup template.')
+      location.mockup = data
+      location.updatedAt = nowIso()
+      persist()
+      return location
+    }),
   list: (params = {}) =>
     simulate(() => {
       const staff = isStaff(currentUser())
@@ -414,7 +472,9 @@ const pricing: PricingService = {
         days,
         dailyRatePerSlot,
         appliedTier: tier,
-        total,
+        screenTotal: total,
+        designFee: request.designAssistance ? DESIGN_ASSISTANCE_FEE : 0,
+        total: total + (request.designAssistance ? DESIGN_ASSISTANCE_FEE : 0),
         currency: 'NGN' as const,
       }
     }),
@@ -462,6 +522,125 @@ function cancellationTerms(user: User, booking: Booking): CancellationTerms {
 }
 
 const bookings: BookingsService = {
+  create: async (input) => {
+    input = validate(createBookingSchema, input)
+    const quoted = await pricing.quote({
+      ...input,
+      designAssistance: input.creative.kind === 'design',
+    })
+    return simulate(() => {
+      const user = requireUser('customer')
+      if (!user.emailVerified)
+        throw apiError('FORBIDDEN', 'Confirm your email before booking a screen.')
+      const existing = getDb().bookings.find(
+        (b) => b.createdBy === user.id && b.creationKey === input.requestKey,
+      )
+      if (existing) return existing
+      if (!input.requestKey || daysInclusive(input.startDate, input.endDate) > 120)
+        throw apiError('VALIDATION_ERROR', 'Choose a booking of 120 days or fewer.')
+      const creative = input.creative
+      if (creative.kind === 'design') {
+        if (creative.brief.trim().length < 20 || creative.brief.length > 3000)
+          throw apiError('VALIDATION_ERROR', 'Tell us about your design in 20 to 3,000 characters.')
+      } else if (
+        creative.kind !== 'upload' ||
+        !['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'].includes(
+          creative.mimeType,
+        ) ||
+        creative.sizeBytes <= 0 ||
+        creative.sizeBytes > 50 * 1024 * 1024 ||
+        !creative.mediaKey.startsWith(`${user.id}:`) ||
+        !Number.isFinite(creative.width) ||
+        !Number.isFinite(creative.height) ||
+        creative.width <= 0 ||
+        creative.height <= 0 ||
+        !Number.isFinite(creative.durationSeconds) ||
+        creative.durationSeconds <= 0 ||
+        creative.durationSeconds > 15.1
+      ) {
+        throw apiError(
+          'VALIDATION_ERROR',
+          'Upload a supported image or a video up to 15 seconds and 50 MB.',
+        )
+      }
+      expireLapsedHolds()
+      if (
+        availabilityFor(input.locationId, input.startDate, input.endDate).some(
+          (day) => day.free < quoted.slots,
+        )
+      )
+        throw apiError(
+          'SLOTS_UNAVAILABLE',
+          'Some of these dates no longer have enough slots. Choose different dates or a smaller package.',
+        )
+      const now = nowIso()
+      const location = findLocation(input.locationId)
+      const company = getDb().companies.find((c) => c.id === user.companyId)
+      const booking: Booking = {
+        id: `bkg_${crypto.randomUUID()}`,
+        reference: `BHM-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
+        locationId: location.id,
+        locationName: location.name,
+        packageCode: quoted.packageCode,
+        slots: quoted.slots,
+        startDate: quoted.startDate,
+        endDate: quoted.endDate,
+        status: 'pending_payment',
+        paymentStatus: 'unpaid',
+        total: quoted.total,
+        ownerType: company ? 'company' : 'individual',
+        ownerId: company?.id ?? user.id,
+        ownerName: company?.name ?? user.name,
+        createdBy: user.id,
+        createdByName: user.name,
+        creationKey: input.requestKey,
+        holdExpiresAt: new Date(Date.now() + getDb().settings.holdMinutes * 60_000).toISOString(),
+        currentAdId: null,
+        rejectionReason: null,
+        rejectionNote: null,
+        cancellationReason: null,
+        history: [
+          {
+            status: 'pending_payment',
+            at: now,
+            by: user.id,
+            note:
+              creative.kind === 'design'
+                ? 'Booking created with design assistance. Awaiting payment.'
+                : 'Booking created. Awaiting payment.',
+          },
+        ],
+        createdAt: now,
+        updatedAt: now,
+      }
+      if (creative.kind === 'design')
+        booking.designRequest = { brief: creative.brief.trim(), fee: DESIGN_ASSISTANCE_FEE }
+      else {
+        const ad: Ad = {
+          id: `ad_${crypto.randomUUID()}`,
+          bookingId: booking.id,
+          fileName: creative.fileName,
+          mediaType: creative.mimeType.startsWith('video/') ? 'video' : 'image',
+          mimeType: creative.mimeType,
+          sizeBytes: creative.sizeBytes,
+          width: creative.width,
+          height: creative.height,
+          durationSeconds: creative.durationSeconds,
+          previewUrl: '',
+          localMediaKey: creative.mediaKey,
+          reviewStatus: 'awaiting_review',
+          screening: null,
+          version: 1,
+          uploadedAt: now,
+        }
+        getDb().ads.push(ad)
+        booking.currentAdId = ad.id
+      }
+      getDb().bookings.push(booking)
+      persist()
+      return booking
+    })
+  },
   list: (params = {}) =>
     simulate(() => {
       const user = requireUser()
@@ -603,4 +782,51 @@ const settings: SettingsService = {
     }),
 }
 
-export const mockServices: Services = { auth, locations, pricing, availability, bookings, settings }
+const payments: Services['payments'] = {
+  checkout: (bookingId, method) =>
+    simulate(() => {
+      const user = requireUser('customer')
+      const booking = findVisibleBooking(user, bookingId)
+      if (!['card', 'bank_transfer', 'ussd'].includes(method))
+        throw apiError('VALIDATION_ERROR', 'Choose a payment method.')
+      if (booking.paymentStatus === 'paid') return { booking }
+      if (booking.designRequest?.fee === null)
+        throw apiError(
+          'CONFLICT',
+          'Your design fee needs to be quoted and accepted before payment.',
+        )
+      if (
+        booking.status !== 'pending_payment' ||
+        !booking.holdExpiresAt ||
+        Date.parse(booking.holdExpiresAt) <= Date.now()
+      )
+        throw apiError(
+          'HOLD_EXPIRED',
+          'This hold has expired. Start a new booking to check availability again.',
+        )
+      booking.paymentStatus = 'paid'
+      booking.paymentMethod = method
+      booking.paidAt = nowIso()
+      booking.status = 'awaiting_review'
+      booking.holdExpiresAt = null
+      booking.updatedAt = nowIso()
+      booking.history.push({
+        status: 'awaiting_review',
+        at: nowIso(),
+        by: user.id,
+        note: 'Demo payment completed. Ad awaiting review.',
+      })
+      persist()
+      return { booking }
+    }),
+}
+
+export const mockServices: Services = {
+  auth,
+  locations,
+  pricing,
+  availability,
+  bookings,
+  settings,
+  payments,
+}

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch, onBeforeUnmount } from 'vue'
 
 import { BEmptyState, BLozenge } from '@/components/ui'
 import { AD_REVIEW_STATUS } from '@/lib/booking-status'
 import { formatDateTime } from '@/lib/dates'
+import { readLocalMedia } from '@/lib/local-media'
 import type { Ad, Booking } from '@/types/domain'
 
 import AccountPanel from '../../parts/AccountPanel.vue'
@@ -25,10 +26,44 @@ const pending = computed(() => {
 })
 const review = computed(() => (current.value ? AD_REVIEW_STATUS[current.value.reviewStatus] : null))
 const emptyText = computed(() =>
-  props.booking.status === 'expired'
-    ? 'This hold expired before an ad was added.'
-    : 'Your ad shows here once it has been uploaded.',
+  props.booking.designRequest
+    ? 'Design assistance has been requested. Your artwork will appear here when it is ready.'
+    : props.booking.status === 'expired'
+      ? 'This hold expired before an ad was added.'
+      : 'Your ad shows here once it has been uploaded.',
 )
+const source = ref('')
+const mediaError = ref('')
+let request = 0
+let objectUrl = ''
+watch(
+  current,
+  async (ad) => {
+    const version = ++request
+    if (objectUrl) URL.revokeObjectURL(objectUrl)
+    objectUrl = ''
+    source.value = ad?.previewUrl ?? ''
+    mediaError.value = ''
+    if (!ad?.localMediaKey) return
+    try {
+      const file = await readLocalMedia(ad.localMediaKey)
+      if (version !== request) return
+      if (!file) {
+        mediaError.value = 'This upload is not available in this browser.'
+        return
+      }
+      objectUrl = URL.createObjectURL(file)
+      source.value = objectUrl
+    } catch {
+      if (version === request) mediaError.value = 'Could not load the artwork.'
+    }
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => {
+  request++
+  if (objectUrl) URL.revokeObjectURL(objectUrl)
+})
 </script>
 
 <template>
@@ -44,7 +79,7 @@ const emptyText = computed(() =>
       >
         <video
           v-if="current.mediaType === 'video'"
-          :src="current.previewUrl"
+          :src="source"
           class="size-full object-cover"
           controls
           muted
@@ -54,12 +89,14 @@ const emptyText = computed(() =>
         />
         <img
           v-else
-          :src="current.previewUrl"
+          :src="source"
           :alt="`Preview of ${current.fileName}`"
           class="size-full object-cover"
           loading="lazy"
         />
       </div>
+
+      <p v-if="mediaError" role="alert" class="text-body-sm text-danger">{{ mediaError }}</p>
 
       <p
         v-if="pending"
